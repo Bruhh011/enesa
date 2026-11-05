@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "216493621233",
+    "project_id": "enesa1",
+    "storage_bucket": "enesa1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:216493621233:android:32987712cdfa2a9c650e50",
+        "android_client_info": {
+          "package_name": "com.example.enesa1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDorI7njU_ScojLppLMtbdWfMALCZ-jhEE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

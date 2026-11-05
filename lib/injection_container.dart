@@ -1,0 +1,60 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:get_it/get_it.dart';
+
+import 'data/repositories/auth_repository.dart';
+import 'data/repositories/category_repository.dart';
+import 'data/repositories/event_repository.dart';
+import 'data/repositories/submission_repository.dart';
+import 'data/repositories/wishlist_repository.dart';
+import 'data/services/cloudinary_service.dart';
+import 'data/services/firebase_auth_service.dart';
+import 'data/services/firestore_service.dart';
+import 'bloc/auth/auth_bloc.dart';
+import 'bloc/event/event_bloc.dart';
+import 'bloc/submission/submission_bloc.dart';
+import 'bloc/wishlist/wishlist_bloc.dart';
+
+final GetIt sl = GetIt.instance;
+
+Future<void> initDependencies() async {
+  // Services
+  sl.registerLazySingleton<FirebaseAuthService>(
+      () => FirebaseAuthService(FirebaseAuth.instance));
+  sl.registerLazySingleton<FirestoreService>(
+      () => FirestoreService(FirebaseFirestore.instance));
+
+  sl.registerLazySingleton<CloudinaryService>(() => CloudinaryService());
+
+  // Repositories
+  sl.registerLazySingleton<AuthRepository>(() => AuthRepository(
+        authService: sl<FirebaseAuthService>(),
+        firestoreService: sl<FirestoreService>(),
+      ));
+  sl.registerLazySingleton<EventRepository>(
+      () => EventRepository(sl<FirestoreService>()));
+  sl.registerLazySingleton<CategoryRepository>(
+      () => CategoryRepository(sl<FirestoreService>()));
+  sl.registerLazySingleton<WishlistRepository>(
+      () => WishlistRepository(sl<FirestoreService>()));
+
+  sl.registerLazySingleton<SubmissionRepository>(() => SubmissionRepository(
+        firestoreService: sl<FirestoreService>(),
+        cloudinaryService: sl<CloudinaryService>(),
+      ));
+
+  // BLoCs (factory: instance baru per BlocProvider)
+  sl.registerFactory<AuthBloc>(
+      () => AuthBloc(authRepository: sl<AuthRepository>()));
+  sl.registerFactory<EventBloc>(() => EventBloc(
+        eventRepository: sl<EventRepository>(),
+        categoryRepository: sl<CategoryRepository>(),
+      ));
+  sl.registerFactory<WishlistBloc>(() => WishlistBloc(
+        wishlistRepository: sl<WishlistRepository>(),
+        eventRepository: sl<EventRepository>(),
+      ));
+  sl.registerFactory<SubmissionBloc>(() => SubmissionBloc(
+        submissionRepository: sl<SubmissionRepository>(),
+      ));
+}

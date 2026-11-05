@@ -1,0 +1,12 @@
+{
+  "name": "enesa-tools",
+  "private": true,
+  "description": "Skrip provisioning lokal (bukan bagian dari aplikasi)",
+  "scripts": {
+    "seed": "node seed_accounts.js",
+    "seed:events": "node seed_events.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

@@ -1,0 +1,81 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../../core/constants/app_constants.dart';
+
+typedef JsonMap = Map<String, dynamic>;
+
+/// Lapisan tipis di atas Cloud Firestore SDK. Tidak ada query di widget UI.
+class FirestoreService {
+  FirestoreService(this._db);
+  final FirebaseFirestore _db;
+
+  CollectionReference<JsonMap> get _users =>
+      _db.collection(FirestorePaths.users);
+  CollectionReference<JsonMap> get _events =>
+      _db.collection(FirestorePaths.events);
+  CollectionReference<JsonMap> get _categories =>
+      _db.collection(FirestorePaths.categories);
+  CollectionReference<JsonMap> _wishlistItems(String uid) => _db
+      .collection(FirestorePaths.wishlists)
+      .doc(uid)
+      .collection(FirestorePaths.wishlistItems);
+
+  // ----- users -----
+  Future<DocumentSnapshot<JsonMap>> getUser(String uid) =>
+      _users.doc(uid).get();
+  Future<void> setUser(String uid, JsonMap data) =>
+      _users.doc(uid).set(data);
+  Future<void> updateUser(String uid, JsonMap data) =>
+      _users.doc(uid).update(data);
+
+  // ----- events -----
+  /// Butuh composite index: events (status ASC, eventDate ASC).
+  Stream<QuerySnapshot<JsonMap>> watchApprovedEvents({int limit = 100}) {
+    return _events
+        .where('status', isEqualTo: EventStatus.approved)
+        .orderBy('eventDate')
+        .limit(limit)
+        .snapshots();
+  }
+
+  String newEventId() => _events.doc().id;
+
+  Future<void> createEvent(String eventId, JsonMap data) =>
+      _events.doc(eventId).set(data);
+
+  /// Pengajuan milik satu pengguna.
+  /// Butuh composite index: events (submittedBy ASC, createdAt DESC).
+  Stream<QuerySnapshot<JsonMap>> watchSubmissionsBy(String uid) {
+    return _events
+        .where('submittedBy', isEqualTo: uid)
+        .orderBy('createdAt', descending: true)
+        .snapshots();
+  }
+
+  Future<DocumentSnapshot<JsonMap>> getEvent(String eventId) =>
+      _events.doc(eventId).get();
+
+  // ----- categories -----
+  Future<QuerySnapshot<JsonMap>> getCategories() => _categories.get();
+
+  // ----- wishlist -----
+  Stream<QuerySnapshot<JsonMap>> watchWishlist(String uid) {
+    return _wishlistItems(uid)
+        .orderBy('addedAt', descending: true)
+        .snapshots();
+  }
+
+  /// Document ID = eventId, sehingga event yang sama tidak mungkin tersimpan
+  /// dua kali. `set` biasa (bukan transaksi) langsung tampil di cache lokal
+  /// lewat latency compensation, jadi UI responsif.
+  Future<void> addWishlistItem(String uid, String eventId) {
+    return _wishlistItems(uid).doc(eventId).set({
+      'eventId': eventId,
+      'userId': uid,
+      'addedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<void> removeWishlistItem(String uid, String eventId) =>
+      _wishlistItems(uid).doc(eventId).delete();
+}

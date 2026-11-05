@@ -1,0 +1,22 @@
+class Routes {
+  Routes._();
+  static const splash = '/splash';
+  static const login = '/login';
+  static const register = '/register';
+
+  // Mahasiswa (bottom navigation)
+  static const home = '/';
+  static const explore = '/explore';
+  static const wishlist = '/wishlist';
+  static const profile = '/profile';
+
+  static const eventDetail = '/event/:id';
+  static String eventDetailPath(String id) => '/event/$id';
+  static const submissionNew = '/submission/new';
+  static const submissionStatus = '/submission/status';
+
+  // Admin
+  static const adminDashboard = '/admin';
+  static const adminApproval = '/admin/approval';
+  static const adminEvents = '/admin/events';
+}
