@@ -37,7 +37,7 @@ class HomeHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Halo, ${user?.firstName ?? 'Mahasiswa'}! 👋',
+                    'Halo, ${user?.firstName ?? 'Mahasiswa'}!',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style:

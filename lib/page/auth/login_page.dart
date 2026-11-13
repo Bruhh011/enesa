@@ -74,7 +74,7 @@ class _LoginPageState extends State<LoginPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const AuthHeader(
-                      title: 'Selamat Datang 👋',
+                      title: 'Selamat Datang!',
                       subtitle:
                           'Masuk untuk menemukan kegiatan kampus yang kamu minati.',
                     ),
