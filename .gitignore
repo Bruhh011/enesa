@@ -1,2 +1,15 @@
 tools/serviceAccountKey.json
 tools/node_modules/
+# Flutter / Dart generated files
+.dart_tool/
+.packages
+.pub-cache/
+
+# Build outputs
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Android generated files
+android/.gradle/
+android/app/build/
