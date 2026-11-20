@@ -116,18 +116,21 @@ class AdminEventBloc extends Bloc<AdminEventEvent, AdminEventState> {
     }
   }
 
-  Future<void> _onDelete(
+ Future<void> _onDelete(
       AdminEventDeleteRequested e, Emitter<AdminEventState> emit) async {
-    final loaded = state;
     try {
       await _repo.deleteEvent(e.event.eventId);
-      emit(AdminEventSuccess('"${e.event.title}" dihapus.'));
+      _notify(AdminEventSuccess('"${e.event.title}" dihapus.'), emit);
     } catch (err) {
-      emit(AdminEventError(ErrorMapper.message(err)));
+      _notify(AdminEventError(ErrorMapper.message(err)), emit);
     }
-    // Pulihkan daftar (stream akan menyegarkan isinya).
-    if (loaded is AdminEventLoaded) emit(loaded);
   }
+
+  void _notify(AdminEventState message, Emitter<AdminEventState> emit) {
+    final loaded = state;
+    emit(message);
+    if (loaded is AdminEventLoaded) emit(loaded);
+  }	
 
   @override
   Future<void> close() async {

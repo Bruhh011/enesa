@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 
+import 'data/repositories/admin_repository.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/category_repository.dart';
 import 'data/repositories/event_repository.dart';
@@ -10,7 +11,10 @@ import 'data/repositories/wishlist_repository.dart';
 import 'data/services/cloudinary_service.dart';
 import 'data/services/firebase_auth_service.dart';
 import 'data/services/firestore_service.dart';
+import 'bloc/admin_event/admin_event_bloc.dart';
+import 'bloc/approval/approval_bloc.dart';
 import 'bloc/auth/auth_bloc.dart';
+import 'bloc/dashboard/dashboard_bloc.dart';
 import 'bloc/event/event_bloc.dart';
 import 'bloc/submission/submission_bloc.dart';
 import 'bloc/wishlist/wishlist_bloc.dart';
@@ -43,6 +47,11 @@ Future<void> initDependencies() async {
         cloudinaryService: sl<CloudinaryService>(),
       ));
 
+  sl.registerLazySingleton<AdminRepository>(() => AdminRepository(
+        firestoreService: sl<FirestoreService>(),
+        cloudinaryService: sl<CloudinaryService>(),
+      ));
+
   // BLoCs (factory: instance baru per BlocProvider)
   sl.registerFactory<AuthBloc>(
       () => AuthBloc(authRepository: sl<AuthRepository>()));
@@ -56,5 +65,15 @@ Future<void> initDependencies() async {
       ));
   sl.registerFactory<SubmissionBloc>(() => SubmissionBloc(
         submissionRepository: sl<SubmissionRepository>(),
+      ));
+  sl.registerFactory<DashboardBloc>(
+      () => DashboardBloc(adminRepository: sl<AdminRepository>()));
+  sl.registerFactory<ApprovalBloc>(() => ApprovalBloc(
+        adminRepository: sl<AdminRepository>(),
+        categoryRepository: sl<CategoryRepository>(),
+      ));
+  sl.registerFactory<AdminEventBloc>(() => AdminEventBloc(
+        adminRepository: sl<AdminRepository>(),
+        categoryRepository: sl<CategoryRepository>(),
       ));
 }
