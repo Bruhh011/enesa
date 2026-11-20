@@ -1,12 +1,19 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../widgets/common/placeholder_page.dart';
 import '../bloc/auth/auth_bloc.dart';
 import '../bloc/auth/auth_state.dart';
+import '../page/admin/admin_dashboard_page.dart';
+import '../page/admin/admin_event_form_page.dart';
+import '../page/admin/admin_profile_page.dart';
+import '../page/admin/admin_shell.dart';
+import '../page/admin/approval_page.dart';
+import '../page/admin/event_management_page.dart';
 import '../page/auth/login_page.dart';
 import '../page/auth/register_page.dart';
 import '../page/auth/splash_page.dart';
+import '../bloc/admin_event/admin_event_bloc.dart';
+import '../bloc/admin_event/admin_event_event.dart';
 import '../bloc/event/event_bloc.dart';
 import '../bloc/submission/submission_bloc.dart';
 import '../bloc/submission/submission_event.dart';
@@ -97,19 +104,55 @@ class AppRouter {
           },
         ),
 
-        // ----- Admin (placeholder, dibuat di tahap admin) -----
-        GoRoute(
-          path: Routes.adminDashboard,
-          builder: (_, __) => const PlaceholderPage(
-              title: 'Dashboard Admin', showLogout: true),
+        // ----- Admin -----
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, shell) =>
+              AdminShell(navigationShell: shell),
+          branches: [
+            StatefulShellBranch(routes: [
+              GoRoute(
+                path: Routes.adminDashboard,
+                builder: (_, __) => const AdminDashboardPage(),
+              ),
+            ]),
+            StatefulShellBranch(routes: [
+              GoRoute(
+                path: Routes.adminApproval,
+                builder: (_, __) => const ApprovalPage(),
+              ),
+            ]),
+            StatefulShellBranch(routes: [
+              GoRoute(
+                path: Routes.adminEvents,
+                builder: (_, __) => const EventManagementPage(),
+              ),
+            ]),
+            StatefulShellBranch(routes: [
+              GoRoute(
+                path: Routes.adminProfile,
+                builder: (_, __) => const AdminProfilePage(),
+              ),
+            ]),
+          ],
         ),
         GoRoute(
-          path: Routes.adminApproval,
-          builder: (_, __) => const PlaceholderPage(title: 'Persetujuan'),
+          path: Routes.adminEventNew,
+          builder: (_, __) => BlocProvider<AdminEventBloc>(
+            create: (_) =>
+                sl<AdminEventBloc>()..add(const AdminEventFormRequested()),
+            child: const AdminEventFormPage(),
+          ),
         ),
         GoRoute(
-          path: Routes.adminEvents,
-          builder: (_, __) => const PlaceholderPage(title: 'Kelola Acara'),
+          path: Routes.adminEventEdit,
+          builder: (_, state) {
+            final id = state.pathParameters['id']!;
+            return BlocProvider<AdminEventBloc>(
+              create: (_) => sl<AdminEventBloc>()
+                ..add(AdminEventFormRequested(eventId: id)),
+              child: AdminEventFormPage(eventId: id),
+            );
+          },
         ),
       ],
     );

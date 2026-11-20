@@ -19,4 +19,8 @@ class Routes {
   static const adminDashboard = '/admin';
   static const adminApproval = '/admin/approval';
   static const adminEvents = '/admin/events';
+  static const adminProfile = '/admin/profile';
+  static const adminEventNew = '/admin/events/new';
+  static const adminEventEdit = '/admin/events/:id/edit';
+  static String adminEventEditPath(String id) => '/admin/events/$id/edit';
 }

@@ -52,6 +52,20 @@ class FirestoreService {
         .snapshots();
   }
 
+  /// Admin: seluruh event (semua status), terbaru dulu.
+  /// Security Rules membatasi akses ini hanya untuk admin.
+  Stream<QuerySnapshot<JsonMap>> watchAllEvents({int limit = 300}) {
+    return _events
+        .orderBy('createdAt', descending: true)
+        .limit(limit)
+        .snapshots();
+  }
+
+  Future<void> updateEvent(String eventId, JsonMap data) =>
+      _events.doc(eventId).update(data);
+
+  Future<void> deleteEvent(String eventId) => _events.doc(eventId).delete();
+
   Future<DocumentSnapshot<JsonMap>> getEvent(String eventId) =>
       _events.doc(eventId).get();
 

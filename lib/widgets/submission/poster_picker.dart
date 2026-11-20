@@ -3,18 +3,22 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../common/poster_image.dart';
 
 /// Area pilih poster dengan pratinjau dan pesan error.
+/// [bytes] = poster baru yang dipilih; [networkUrl] = poster yang sudah ada.
 class PosterPicker extends StatelessWidget {
   const PosterPicker({
     super.key,
     required this.bytes,
     required this.onPick,
+    this.networkUrl,
     this.error,
     this.enabled = true,
   });
 
   final Uint8List? bytes;
+  final String? networkUrl;
   final VoidCallback onPick;
   final String? error;
   final bool enabled;
@@ -22,6 +26,9 @@ class PosterPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final hasNetwork = networkUrl != null && networkUrl!.isNotEmpty;
+    final hasImage = bytes != null || hasNetwork;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -40,7 +47,7 @@ class PosterPicker extends StatelessWidget {
               ),
             ),
             clipBehavior: Clip.antiAlias,
-            child: bytes == null
+            child: !hasImage
                 ? Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -58,7 +65,10 @@ class PosterPicker extends StatelessWidget {
                 : Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.memory(bytes!, fit: BoxFit.cover),
+                      if (bytes != null)
+                        Image.memory(bytes!, fit: BoxFit.cover)
+                      else
+                        PosterImage(url: networkUrl!, requestWidth: 900),
                       Positioned(
                         right: 8,
                         bottom: 8,
