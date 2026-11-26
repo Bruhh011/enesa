@@ -10,6 +10,8 @@ import '../../bloc/event/event_event.dart';
 import '../../bloc/event/event_state.dart';
 import '../../widgets/event/event_card.dart';
 import '../../widgets/event/event_list_skeleton.dart';
+import '../../widgets/common/adaptive_layout.dart';
+import '../../data/models/event_model.dart';
 
 /// Tab Jelajahi: seluruh event approved + search, filter kategori, sorting.
 class ExplorePage extends StatefulWidget {
@@ -248,12 +250,11 @@ class _ResultList extends StatelessWidget {
       );
     }
 
-    return ListView.separated(
+    return AdaptiveCardList<EventModel>(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-      itemCount: events.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, i) {
-        final e = events[i];
+      items: events,
+      spacing: 12,
+      itemBuilder: (context, e) {
         return EventCard(
           event: e,
           categoryName: state.categoryName(e.categoryId),

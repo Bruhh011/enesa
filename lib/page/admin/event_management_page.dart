@@ -13,6 +13,7 @@ import '../../widgets/admin/admin_dialogs.dart';
 import '../../widgets/admin/admin_event_tile.dart';
 import '../../widgets/common/state_widgets.dart';
 import '../../widgets/event/event_list_skeleton.dart';
+import '../../widgets/common/adaptive_layout.dart';
 
 class EventManagementPage extends StatelessWidget {
   const EventManagementPage({super.key});
@@ -139,12 +140,11 @@ class _Content extends StatelessWidget {
                       : 'Coba kata kunci atau filter lain.',
                   icon: Icons.event_busy_outlined,
                 )
-              : ListView.separated(
+              : AdaptiveCardList<EventModel>(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
-                  itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, i) {
-                    final e = items[i];
+                  items: items,
+                  spacing: 10,
+                  itemBuilder: (context, e) {
                     return AdminEventTile(
                       event: e,
                       onTap: () =>

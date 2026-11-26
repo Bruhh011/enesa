@@ -15,6 +15,7 @@ import '../../widgets/home/home_header.dart';
 import '../../widgets/home/home_search_bar.dart';
 import '../../widgets/home/home_skeleton.dart';
 import '../../widgets/home/section_header.dart';
+import '../../widgets/common/adaptive_layout.dart';
 
 /// Beranda mahasiswa. Hanya menampilkan event berstatus approved
 /// (dijamin query Firestore + Security Rules).
@@ -129,14 +130,16 @@ class _HomeContent extends StatelessWidget {
               message: 'Belum ada kegiatan yang dijadwalkan.',
             )
           else
-            for (final e in upcoming.take(5)) ...[
-              EventCard(
-                event: e,
-                categoryName: state.categoryName(e.categoryId),
-                onTap: () => openDetail(e.eventId),
-              ),
-              const SizedBox(height: 12),
-            ],
+            AdaptiveWrap(
+              children: [
+                for (final e in upcoming.take(6))
+                  EventCard(
+                    event: e,
+                    categoryName: state.categoryName(e.categoryId),
+                    onTap: () => openDetail(e.eventId),
+                  ),
+              ],
+            ),
         ],
       ],
     );

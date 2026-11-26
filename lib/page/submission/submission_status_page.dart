@@ -13,6 +13,8 @@ import '../../router/app_routes.dart';
 import '../../widgets/common/state_widgets.dart';
 import '../../widgets/event/event_list_skeleton.dart';
 import '../../widgets/submission/submission_card.dart';
+import '../../widgets/common/adaptive_layout.dart';
+import '../../data/models/event_model.dart';
 
 class SubmissionStatusPage extends StatelessWidget {
   const SubmissionStatusPage({super.key});
@@ -30,7 +32,9 @@ class SubmissionStatusPage extends StatelessWidget {
       ),
       body: BlocBuilder<SubmissionBloc, SubmissionState>(
         builder: (context, state) {
-          if (state is SubmissionLoaded) return _Content(state: state);
+          if (state is SubmissionLoaded) {
+            return MaxWidth(child: _Content(state: state));
+          }
           if (state is SubmissionError) {
             return ErrorState(
               message: state.message,
@@ -109,12 +113,11 @@ class _Content extends StatelessWidget {
                       : 'Tidak ada pengajuan dengan status ini.',
                   icon: Icons.fact_check_outlined,
                 )
-              : ListView.separated(
+              : AdaptiveCardList<EventModel>(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
-                  itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, i) {
-                    final e = items[i];
+                  items: items,
+                  spacing: 12,
+                  itemBuilder: (context, e) {
                     return SubmissionCard(
                       event: e,
                       onTap: e.status == EventStatus.approved

@@ -10,6 +10,8 @@ import '../../widgets/admin/approval_card.dart';
 import '../../widgets/common/state_widgets.dart';
 import '../../widgets/event/event_list_skeleton.dart';
 import 'admin_actions.dart';
+import '../../widgets/common/adaptive_layout.dart';
+import '../../data/models/event_model.dart';
 
 class ApprovalPage extends StatelessWidget {
   const ApprovalPage({super.key});
@@ -121,12 +123,11 @@ class _Content extends StatelessWidget {
                       : 'Tidak ada pengajuan dengan status ini.',
                   icon: Icons.fact_check_outlined,
                 )
-              : ListView.separated(
+              : AdaptiveCardList<EventModel>(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                  itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, i) {
-                    final e = items[i];
+                  items: items,
+                  spacing: 12,
+                  itemBuilder: (context, e) {
                     return ApprovalCard(
                       event: e,
                       categoryName: state.categoryName(e.categoryId),

@@ -15,6 +15,7 @@ import '../../widgets/common/state_widgets.dart';
 import '../../widgets/event/event_list_skeleton.dart';
 import '../../widgets/home/section_header.dart';
 import 'admin_actions.dart';
+import '../../widgets/common/adaptive_layout.dart';
 
 class AdminDashboardPage extends StatelessWidget {
   const AdminDashboardPage({super.key});
@@ -87,13 +88,7 @@ class _Content extends StatelessWidget {
         const SizedBox(height: 16),
 
         // Statistik (data aktual Firestore)
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.0,
+        _StatGrid(
           children: [
             StatCard(
               icon: Icons.event_outlined,
@@ -188,35 +183,45 @@ class _Content extends StatelessWidget {
                 style: t.bodyMedium?.copyWith(color: AppColors.textSecondary)),
           )
         else
-          for (final e in state.recentPending) ...[
-            AdminEventTile(
-              event: e,
-              onTap: () => AdminActions.review(context, e),
-              trailing: const Icon(Icons.chevron_right_rounded),
-            ),
-            const SizedBox(height: 10),
-          ],
+          AdaptiveWrap(
+            spacing: 10,
+            minItemWidth: 380,
+            children: [
+              for (final e in state.recentPending)
+                AdminEventTile(
+                  event: e,
+                  onTap: () => AdminActions.review(context, e),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                ),
+            ],
+          ),
         const SizedBox(height: 10),
 
         // Aksi cepat
         Text('Aksi Cepat Admin',
             style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
-        FilledButton.icon(
-          onPressed: () => context.go(Routes.adminApproval),
-          icon: const Icon(Icons.fact_check_outlined, size: 18),
-          label: const Text('Buka Halaman Persetujuan'),
-        ),
-        const SizedBox(height: 10),
-        OutlinedButton.icon(
-          onPressed: () => context.push(Routes.adminEventNew),
-          icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
-          label: const Text('Tambah Acara Baru Langsung'),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(48),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          ),
+        AdaptiveWrap(
+          spacing: 10,
+          minItemWidth: 320,
+          maxColumns: 2,
+          children: [
+            FilledButton.icon(
+              onPressed: () => context.go(Routes.adminApproval),
+              icon: const Icon(Icons.fact_check_outlined, size: 18),
+              label: const Text('Buka Halaman Persetujuan'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => context.push(Routes.adminEventNew),
+              icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+              label: const Text('Tambah Acara Baru Langsung'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 20),
 
@@ -231,15 +236,42 @@ class _Content extends StatelessWidget {
           Text('Belum ada event.',
               style: t.bodyMedium?.copyWith(color: AppColors.textSecondary))
         else
-          for (final e in state.latestEvents) ...[
-            AdminEventTile(
-              event: e,
-              onTap: () => context.push(Routes.adminEventEditPath(e.eventId)),
-              trailing: const Icon(Icons.edit_outlined, size: 20),
-            ),
-            const SizedBox(height: 10),
-          ],
+          AdaptiveWrap(
+            spacing: 10,
+            minItemWidth: 380,
+            children: [
+              for (final e in state.latestEvents)
+                AdminEventTile(
+                  event: e,
+                  onTap: () =>
+                      context.push(Routes.adminEventEditPath(e.eventId)),
+                  trailing: const Icon(Icons.edit_outlined, size: 20),
+                ),
+            ],
+          ),
       ],
     );
+  }
+}
+
+/// Kartu statistik: 2 kolom di ponsel, 4 kolom bila ruang cukup lebar.
+class _StatGrid extends StatelessWidget {
+  const _StatGrid({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, constraints) {
+      final cols = constraints.maxWidth >= 640 ? 4 : 2;
+      return GridView.count(
+        crossAxisCount: cols,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: cols == 4 ? 1.15 : 1.0,
+        children: children,
+      );
+    });
   }
 }
