@@ -15,6 +15,7 @@ import 'bloc/admin_event/admin_event_bloc.dart';
 import 'bloc/approval/approval_bloc.dart';
 import 'bloc/auth/auth_bloc.dart';
 import 'bloc/dashboard/dashboard_bloc.dart';
+import 'bloc/profile/profile_bloc.dart';
 import 'bloc/event/event_bloc.dart';
 import 'bloc/submission/submission_bloc.dart';
 import 'bloc/wishlist/wishlist_bloc.dart';
@@ -34,6 +35,7 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<AuthRepository>(() => AuthRepository(
         authService: sl<FirebaseAuthService>(),
         firestoreService: sl<FirestoreService>(),
+        cloudinaryService: sl<CloudinaryService>(),
       ));
   sl.registerLazySingleton<EventRepository>(
       () => EventRepository(sl<FirestoreService>()));
@@ -76,4 +78,6 @@ Future<void> initDependencies() async {
         adminRepository: sl<AdminRepository>(),
         categoryRepository: sl<CategoryRepository>(),
       ));
+  sl.registerFactory<ProfileBloc>(
+      () => ProfileBloc(authRepository: sl<AuthRepository>()));
 }

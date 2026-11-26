@@ -14,6 +14,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthRegisterRequested>(_onRegister);
     on<AuthLogoutRequested>(_onLogout);
     on<AuthProfileUpdated>(_onProfileUpdated);
+    on<AuthPhotoUpdated>(_onPhotoUpdated);
   }
 
   final AuthRepository _repo;
@@ -75,6 +76,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(AuthError(ErrorMapper.message(e)));
       emit(current);
     }
+  }
+
+  void _onPhotoUpdated(AuthPhotoUpdated event, Emitter<AuthState> emit) {
+    final current = state;
+    if (current is! AuthAuthenticated) return;
+    emit(AuthAuthenticated(current.user.copyWith(photoUrl: event.photoUrl)));
   }
 
   Future<void> _onProfileUpdated(

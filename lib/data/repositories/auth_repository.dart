@@ -1,8 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/app_exception.dart';
 import '../models/user_model.dart';
+import '../services/cloudinary_service.dart';
 import '../services/firebase_auth_service.dart';
 import '../services/firestore_service.dart';
 
@@ -10,11 +14,14 @@ class AuthRepository {
   AuthRepository({
     required FirebaseAuthService authService,
     required FirestoreService firestoreService,
+    required CloudinaryService cloudinaryService,
   })  : _auth = authService,
-        _fs = firestoreService;
+        _fs = firestoreService,
+        _cloudinary = cloudinaryService;
 
   final FirebaseAuthService _auth;
   final FirestoreService _fs;
+  final CloudinaryService _cloudinary;
 
   Future<UserModel?> getCurrentUser() async {
     final user = _auth.currentUser;
@@ -70,6 +77,37 @@ class AuthRepository {
       }),
       _auth.updateDisplayName(fullName.trim()),
     ]);
+  }
+
+  /// Unggah foto ke Cloudinary lalu simpan URL-nya di Firestore & Firebase Auth.
+  /// Foto lama di Cloudinary tidak dihapus (butuh secret; lewat dashboard).
+  Future<String> updateProfilePhoto(Uint8List bytes) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw const AppException('Sesi tidak valid. Silakan login ulang.');
+    }
+    final upload = await _cloudinary.uploadImage(bytes);
+    await Future.wait([
+      _fs.updateUser(user.uid, {
+        'photoUrl': upload.url,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }),
+      _auth.updatePhotoUrl(upload.url),
+    ]);
+    return upload.url;
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    if (newPassword.length < 8) {
+      throw const AppException('Password baru minimal 8 karakter.');
+    }
+    await _auth.changePassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    );
   }
 
   Future<void> logout() => _auth.signOut();

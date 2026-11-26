@@ -42,3 +42,11 @@ class AuthProfileUpdated extends AuthEvent {
   @override
   List<Object?> get props => [fullName, photoUrl];
 }
+
+/// Dikirim setelah foto profil berhasil diunggah (state diperbarui tanpa jaringan).
+class AuthPhotoUpdated extends AuthEvent {
+  const AuthPhotoUpdated(this.photoUrl);
+  final String photoUrl;
+  @override
+  List<Object?> get props => [photoUrl];
+}

@@ -5,6 +5,10 @@ import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/auth/auth_event.dart';
 import '../../bloc/auth/auth_state.dart';
 import '../../core/theme/app_colors.dart';
+import '../../widgets/common/adaptive_layout.dart';
+import '../../core/utils/responsive.dart';
+import '../../widgets/profile/change_password_dialog.dart';
+import '../../widgets/profile/profile_avatar_editor.dart';
 
 class AdminProfilePage extends StatelessWidget {
   const AdminProfilePage({super.key});
@@ -43,22 +47,12 @@ class AdminProfilePage extends StatelessWidget {
         builder: (context, state) {
           if (state is! AuthAuthenticated) return const SizedBox.shrink();
           final user = state.user;
-          final initial = user.fullName.isNotEmpty
-              ? user.fullName.characters.first.toUpperCase()
-              : 'A';
-          return ListView(
+          return MaxWidth(
+            maxWidth: Breakpoints.formMax,
+            child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
-              Center(
-                child: CircleAvatar(
-                  radius: 46,
-                  backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-                  child: Text(initial,
-                      style: t.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primary)),
-                ),
-              ),
+              Center(child: ProfileAvatarEditor(user: user)),
               const SizedBox(height: 12),
               Text(user.fullName,
                   textAlign: TextAlign.center,
@@ -84,6 +78,17 @@ class AdminProfilePage extends StatelessWidget {
               ),
               const SizedBox(height: 28),
               OutlinedButton.icon(
+                onPressed: () => promptChangePassword(context),
+                icon: const Icon(Icons.lock_outline_rounded),
+                label: const Text('Ubah Password'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                ),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
                 onPressed: () => _logout(context),
                 icon: const Icon(Icons.logout_rounded),
                 label: const Text('Keluar'),
@@ -96,6 +101,7 @@ class AdminProfilePage extends StatelessWidget {
                 ),
               ),
             ],
+          ),
           );
         },
       ),

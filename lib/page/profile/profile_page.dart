@@ -10,6 +10,11 @@ import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/auth/auth_event.dart';
 import '../../bloc/auth/auth_state.dart';
 import '../../widgets/profile/edit_name_dialog.dart';
+import '../../widgets/common/adaptive_layout.dart';
+import '../../core/utils/responsive.dart';
+import '../../widgets/common/app_dialog.dart';
+import '../../widgets/profile/change_password_dialog.dart';
+import '../../widgets/profile/profile_avatar_editor.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -23,15 +28,13 @@ class ProfilePage extends StatelessWidget {
               curr is AuthAuthenticated &&
               prev.user.fullName != curr.user.fullName),
       listener: (context, state) {
-        final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
         if (state is AuthError) {
-          messenger.showSnackBar(SnackBar(
-            content: Text(state.message),
-            backgroundColor: AppColors.error,
-          ));
+          showErrorDialog(context,
+              title: 'Gagal Menyimpan', message: state.message);
         } else {
-          messenger.showSnackBar(
-              const SnackBar(content: Text('Profil berhasil diperbarui')));
+          showSuccessDialog(context,
+              title: 'Profil Diperbarui',
+              message: 'Perubahan profil berhasil disimpan.');
         }
       },
       child: Scaffold(
@@ -40,7 +43,10 @@ class ProfilePage extends StatelessWidget {
           buildWhen: (_, curr) => curr is AuthAuthenticated,
           builder: (context, state) {
             if (state is! AuthAuthenticated) return const SizedBox.shrink();
-            return _ProfileContent(user: state.user);
+            return MaxWidth(
+              maxWidth: Breakpoints.formMax,
+              child: _ProfileContent(user: state.user),
+            );
           },
         ),
       ),
@@ -92,28 +98,10 @@ class _ProfileContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final photo = user.photoUrl;
-    final hasPhoto = photo != null && photo.isNotEmpty;
-    final initial = user.fullName.isNotEmpty
-        ? user.fullName.characters.first.toUpperCase()
-        : 'M';
-
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
-        Center(
-          child: CircleAvatar(
-            radius: 46,
-            backgroundColor: AppColors.accent.withValues(alpha: 0.25),
-            backgroundImage: hasPhoto ? NetworkImage(photo) : null,
-            child: hasPhoto
-                ? null
-                : Text(initial,
-                    style: t.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primary)),
-          ),
-        ),
+        Center(child: ProfileAvatarEditor(user: user)),
         const SizedBox(height: 12),
         Text(user.fullName,
             textAlign: TextAlign.center,
@@ -166,6 +154,17 @@ class _ProfileContent extends StatelessWidget {
               icon: Icons.fact_check_outlined,
               label: 'Status Pengajuan',
               onTap: () => context.push(Routes.submissionStatus),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        _Section(
+          title: 'Keamanan',
+          children: [
+            _ActionTile(
+              icon: Icons.lock_outline_rounded,
+              label: 'Ubah Password',
+              onTap: () => promptChangePassword(context),
             ),
           ],
         ),

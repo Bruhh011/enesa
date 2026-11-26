@@ -29,6 +29,8 @@ import '../page/shell/user_shell.dart';
 import '../page/wishlist/wishlist_page.dart';
 import 'app_routes.dart';
 import 'go_router_refresh_stream.dart';
+import '../bloc/profile/profile_bloc.dart';
+import '../widgets/profile/profile_feedback_listener.dart';
 
 class AppRouter {
   AppRouter._();
@@ -68,7 +70,10 @@ class AppRouter {
             StatefulShellBranch(routes: [
               GoRoute(
                 path: Routes.profile,
-                builder: (_, __) => const ProfilePage(),
+                builder: (_, __) => BlocProvider<ProfileBloc>(
+                  create: (_) => sl<ProfileBloc>(),
+                  child: const ProfileFeedbackListener(child: ProfilePage()),
+                ),
               ),
             ]),
           ],
@@ -130,7 +135,11 @@ class AppRouter {
             StatefulShellBranch(routes: [
               GoRoute(
                 path: Routes.adminProfile,
-                builder: (_, __) => const AdminProfilePage(),
+                builder: (_, __) => BlocProvider<ProfileBloc>(
+                  create: (_) => sl<ProfileBloc>(),
+                  child:
+                      const ProfileFeedbackListener(child: AdminProfilePage()),
+                ),
               ),
             ]),
           ],
