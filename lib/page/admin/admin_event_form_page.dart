@@ -11,6 +11,7 @@ import '../../core/theme/app_colors.dart';
 import '../../widgets/common/state_widgets.dart';
 import '../../widgets/event_form/event_form.dart';
 import '../../widgets/submission/status_badge.dart';
+import '../../widgets/common/app_dialog.dart';
 
 /// Tambah (eventId == null) atau ubah event oleh admin.
 /// Dibungkus BlocProvider<AdminEventBloc> khusus halaman ini (lihat router).
@@ -30,25 +31,22 @@ class _AdminEventFormPageState extends State<AdminEventFormPage> {
   // (Loading/Error) selama proses simpan.
   AdminEventFormReady? _ready;
 
+  Future<void> _finish(BuildContext context, String message) async {
+    await showSuccessDialog(context, message: message);
+    if (mounted) context.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<AdminEventBloc, AdminEventState>(
       listener: (context, state) {
-        final messenger = ScaffoldMessenger.of(context);
         if (state is AdminEventFormReady) {
           setState(() => _ready = state);
         } else if (state is AdminEventSuccess) {
-          messenger
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(state.message)));
-          context.pop();
+          _finish(context, state.message);
         } else if (state is AdminEventError && _ready != null) {
-          messenger
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(
-              content: Text(state.message),
-              backgroundColor: AppColors.error,
-            ));
+          showErrorDialog(context,
+              title: 'Gagal Menyimpan', message: state.message);
         }
       },
       builder: (context, state) {

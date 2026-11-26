@@ -7,6 +7,7 @@ import '../../core/utils/url_opener.dart';
 import '../common/category_tag.dart';
 import '../common/poster_image.dart';
 import '../../data/models/event_model.dart';
+import '../common/app_dialog.dart';
 
 /// Kartu wishlist: status pendaftaran, info singkat, hapus, detail & daftar.
 class WishlistEventCard extends StatelessWidget {
@@ -129,17 +130,15 @@ class WishlistEventCard extends StatelessWidget {
                           const SizedBox(width: 8),
                           FilledButton(
                             onPressed: () async {
-                              final messenger = ScaffoldMessenger.of(context);
                               final ok =
                                   await UrlOpener.open(event.registrationUrl);
-                              if (!ok) {
-                                messenger
-                                  ..hideCurrentSnackBar()
-                                  ..showSnackBar(const SnackBar(
-                                    content: Text(
-                                        'Tautan pendaftaran tidak dapat dibuka.'),
-                                    backgroundColor: AppColors.error,
-                                  ));
+                              if (!ok && context.mounted) {
+                                showErrorDialog(
+                                  context,
+                                  title: 'Tautan Tidak Dapat Dibuka',
+                                  message:
+                                      'Tautan pendaftaran tidak dapat dibuka.',
+                                );
                               }
                             },
                             style: FilledButton.styleFrom(

@@ -10,11 +10,11 @@ import '../../bloc/submission/submission_bloc.dart';
 import '../../bloc/submission/submission_event.dart';
 import '../../bloc/submission/submission_state.dart';
 import '../../core/constants/default_categories.dart';
-import '../../core/theme/app_colors.dart';
 import '../../data/models/category_model.dart';
 import '../../data/models/submission_draft.dart';
 import '../../router/app_routes.dart';
 import '../../widgets/event_form/event_form.dart';
+import '../../widgets/common/app_dialog.dart';
 
 class SubmissionFormPage extends StatelessWidget {
   const SubmissionFormPage({super.key});
@@ -29,17 +29,11 @@ class SubmissionFormPage extends StatelessWidget {
 
     return BlocConsumer<SubmissionBloc, SubmissionState>(
       listener: (context, state) {
-        final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
         if (state is SubmissionSuccess) {
-          messenger.showSnackBar(const SnackBar(
-              content:
-                  Text('Pengajuan terkirim! Menunggu pemeriksaan admin.')));
-          context.pushReplacement(Routes.submissionStatus);
+          _showSuccessThenGo(context);
         } else if (state is SubmissionError) {
-          messenger.showSnackBar(SnackBar(
-            content: Text(state.message),
-            backgroundColor: AppColors.error,
-          ));
+          showErrorDialog(context,
+              title: 'Pengajuan Gagal', message: state.message);
         }
       },
       builder: (context, state) {
@@ -77,4 +71,13 @@ class SubmissionFormPage extends StatelessWidget {
       },
     );
   }
+}
+
+Future<void> _showSuccessThenGo(BuildContext context) async {
+  await showSuccessDialog(
+    context,
+    title: 'Pengajuan Terkirim',
+    message: 'Pengajuan Anda sedang menunggu pemeriksaan admin.',
+  );
+  if (context.mounted) context.pushReplacement(Routes.submissionStatus);
 }

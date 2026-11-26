@@ -28,9 +28,10 @@ const CATEGORIES = [
   ['workshop', 'Workshop', 'build'],
   ['lomba', 'Lomba', 'emoji_events'],
   ['webinar', 'Webinar', 'videocam'],
-  ['organisasi', 'Organisasi', 'groups'],
   ['karier', 'Karier', 'work'],
   ['volunteer', 'Volunteer', 'volunteer_activism'],
+  // id tetap 'organisasi' agar event lama tidak perlu dimigrasi; tampil sebagai "Lainnya"
+  ['organisasi', 'Lainnya', 'category'],
 ];
 
 async function upsertAccount(acc) {
@@ -67,7 +68,11 @@ async function upsertAccount(acc) {
 async function seedCategories() {
   for (const [id, name, icon] of CATEGORIES) {
     const ref = db.collection('categories').doc(id);
-    if ((await ref.get()).exists) continue;
+    if ((await ref.get()).exists) {
+      // perbarui nama & ikon (mis. Organisasi -> Lainnya), createdAt dibiarkan
+      await ref.set({ name, icon }, { merge: true });
+      continue;
+    }
     await ref.set({ categoryId: id, name, description: '', icon, createdAt: FieldValue.serverTimestamp() });
   }
   console.log('✔ categories siap');

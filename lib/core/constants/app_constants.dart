@@ -25,3 +25,11 @@ class AppStrings {
   static const appName = 'E-NESA';
   static const tagline = 'Discover Your Campus Activities';
 }
+
+class CategoryIds {
+  CategoryIds._();
+
+  /// Kategori "Lainnya". ID tetap 'organisasi' (nama lama) agar event lama
+  /// tidak perlu dimigrasi; hanya nama tampilannya yang menjadi "Lainnya".
+  static const other = 'organisasi';
+}

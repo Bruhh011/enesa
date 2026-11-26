@@ -8,6 +8,7 @@ import '../../data/models/event_model.dart';
 import '../common/poster_image.dart';
 import '../event/event_info_tile.dart';
 import '../submission/status_badge.dart';
+import '../common/app_dialog.dart';
 
 enum ReviewAction { approve, reject }
 
@@ -185,11 +186,13 @@ class ReviewSheet extends StatelessWidget {
                   child: InkWell(
                     borderRadius: BorderRadius.circular(16),
                     onTap: () async {
-                      final messenger = ScaffoldMessenger.of(context);
                       final ok = await UrlOpener.open(event.registrationUrl);
-                      if (!ok) {
-                        messenger.showSnackBar(const SnackBar(
-                            content: Text('Tautan tidak dapat dibuka.')));
+                      if (!ok && context.mounted) {
+                        showErrorDialog(
+                          context,
+                          title: 'Tautan Tidak Dapat Dibuka',
+                          message: 'Tautan pendaftaran tidak dapat dibuka.',
+                        );
                       }
                     },
                     child: Padding(
