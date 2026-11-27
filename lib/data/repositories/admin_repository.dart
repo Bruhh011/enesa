@@ -5,7 +5,9 @@ import '../../core/utils/app_exception.dart';
 import '../../core/utils/event_validator.dart';
 import '../models/event_form_data.dart';
 import '../models/event_model.dart';
+import '../models/user_model.dart';
 import '../services/cloudinary_service.dart';
+import '../services/firebase_auth_service.dart';
 import '../services/firestore_service.dart';
 
 /// Operasi khusus admin: statistik, approval, dan CRUD event.
@@ -14,11 +16,14 @@ class AdminRepository {
   AdminRepository({
     required FirestoreService firestoreService,
     required CloudinaryService cloudinaryService,
+    required FirebaseAuthService authService,
   })  : _fs = firestoreService,
-        _cloudinary = cloudinaryService;
+        _cloudinary = cloudinaryService,
+        _auth = authService;
 
   final FirestoreService _fs;
   final CloudinaryService _cloudinary;
+  final FirebaseAuthService _auth;
 
   Stream<List<EventModel>> watchAllEvents() => _fs
       .watchAllEvents()
@@ -137,4 +142,67 @@ class AdminRepository {
   }
 
   Future<void> deleteEvent(String eventId) => _fs.deleteEvent(eventId);
+
+  // ---------------- pengguna ----------------
+  static const _validRoles = [UserRole.user, UserRole.organizer, UserRole.admin];
+
+  Stream<List<UserModel>> watchUsers() => _fs
+      .watchUsers()
+      .map((snap) => snap.docs.map(UserModel.fromDoc).toList());
+
+  /// Membuat akun Auth + profil Firestore. Sesi admin tidak berubah.
+  Future<void> createUser({
+    required String fullName,
+    required String email,
+    required String password,
+    required String role,
+  }) async {
+    if (!_validRoles.contains(role)) {
+      throw const AppException('Peran tidak valid.');
+    }
+    if (fullName.trim().isEmpty) {
+      throw const AppException('Nama wajib diisi.');
+    }
+    if (password.length < 8) {
+      throw const AppException('Password minimal 8 karakter.');
+    }
+    final uid = await _auth.createAccountSecondary(
+      email: email,
+      password: password,
+      displayName: fullName.trim(),
+    );
+    try {
+      await _fs.setUser(uid, {
+        'uid': uid,
+        'fullName': fullName.trim(),
+        'email': email.trim(),
+        'role': role,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (_) {
+      throw const AppException(
+          'Akun dibuat, tetapi profilnya gagal disimpan. Saat pertama kali '
+          'login, akun ini akan mendapat profil mahasiswa.');
+    }
+  }
+
+  Future<void> setUserRole(String uid, String role) async {
+    if (!_validRoles.contains(role)) {
+      throw const AppException('Peran tidak valid.');
+    }
+    await _fs.updateUser(uid, {
+      'role': role,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// "Hapus" pengguna = nonaktifkan (tidak bisa login). Akun Firebase
+  /// Authentication tidak bisa dihapus dari aplikasi tanpa backend/Admin SDK.
+  Future<void> setUserDisabled(String uid, bool disabled) {
+    return _fs.updateUser(uid, {
+      'disabled': disabled,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
 }

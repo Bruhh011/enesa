@@ -136,6 +136,11 @@ class AuthRepository {
     }
 
     final profile = UserModel.fromDoc(doc);
+    if (profile.disabled) {
+      await _auth.signOut();
+      throw const AppException(
+          'Akun Anda telah dinonaktifkan oleh admin. Hubungi admin untuk bantuan.');
+    }
     return hasAdminClaim && !profile.isAdmin
         ? profile.copyWith(role: UserRole.admin)
         : profile;
