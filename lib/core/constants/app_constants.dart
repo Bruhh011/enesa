@@ -17,16 +17,7 @@ class EventStatus {
 class UserRole {
   UserRole._();
   static const user = 'user';
-  static const organizer = 'organizer';
   static const admin = 'admin';
-}
-
-class AppLimits {
-  AppLimits._();
-
-  /// Jumlah pengajuan berstatus pending yang boleh dimiliki sekaligus oleh
-  /// mahasiswa umum. Penyelenggara & admin tidak dibatasi.
-  static const maxPendingForStudent = 2;
 }
 
 class AppStrings {

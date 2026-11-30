@@ -6,7 +6,6 @@ import 'package:equatable/equatable.dart';
 class SubmissionDraft extends Equatable {
   const SubmissionDraft({
     required this.userId,
-    required this.userRole,
     required this.title,
     required this.description,
     required this.categoryId,
@@ -22,9 +21,6 @@ class SubmissionDraft extends Equatable {
   });
 
   final String userId;
-
-  /// Peran pengaju (user / organizer / admin) untuk menerapkan batas pengajuan.
-  final String userRole;
   final String title;
   final String description;
   final String categoryId;
@@ -41,7 +37,6 @@ class SubmissionDraft extends Equatable {
   @override
   List<Object?> get props => [
         userId,
-        userRole,
         title,
         description,
         categoryId,
