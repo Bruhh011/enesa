@@ -16,7 +16,10 @@ import 'bloc/approval/approval_bloc.dart';
 import 'bloc/auth/auth_bloc.dart';
 import 'bloc/dashboard/dashboard_bloc.dart';
 import 'bloc/profile/profile_bloc.dart';
+<<<<<<< HEAD
+=======
 import 'bloc/user_management/user_management_bloc.dart';
+>>>>>>> cf86dcf (tambah peran pengguna dan kelola pengajuan)
 import 'bloc/event/event_bloc.dart';
 import 'bloc/submission/submission_bloc.dart';
 import 'bloc/wishlist/wishlist_bloc.dart';
@@ -81,6 +84,9 @@ Future<void> initDependencies() async {
       ));
   sl.registerFactory<ProfileBloc>(
       () => ProfileBloc(authRepository: sl<AuthRepository>()));
+<<<<<<< HEAD
+=======
   sl.registerFactory<UserManagementBloc>(
       () => UserManagementBloc(adminRepository: sl<AdminRepository>()));
+>>>>>>> cf86dcf (tambah peran pengguna dan kelola pengajuan)
 }
