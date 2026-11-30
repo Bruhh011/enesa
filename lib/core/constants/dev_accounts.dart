@@ -10,5 +10,6 @@ class DevAccount {
 
 const devAccounts = <DevAccount>[
   DevAccount('Mahasiswa', 'mahasiswa@enesa.test', 'Mahasiswa123'),
+  DevAccount('Penyelenggara', 'penyelenggara@enesa.test', 'Penyelenggara123'),
   DevAccount('Admin', 'admin@enesa.test', 'Admin12345'),
 ];

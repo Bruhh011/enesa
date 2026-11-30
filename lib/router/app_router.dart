@@ -135,6 +135,12 @@ class AppRouter {
             ]),
             StatefulShellBranch(routes: [
               GoRoute(
+                path: Routes.adminUsers,
+                builder: (_, __) => const UserManagementPage(),
+              ),
+            ]),
+            StatefulShellBranch(routes: [
+              GoRoute(
                 path: Routes.adminProfile,
                 builder: (_, __) => BlocProvider<ProfileBloc>(
                   create: (_) => sl<ProfileBloc>(),

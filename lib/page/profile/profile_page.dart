@@ -131,7 +131,7 @@ class _ProfileContent extends StatelessWidget {
             _InfoRow(
                 icon: Icons.badge_outlined,
                 label: 'Peran',
-                value: user.isAdmin ? 'Admin' : 'Mahasiswa'),
+                value: user.roleLabel),
             _InfoRow(
               icon: Icons.calendar_month_outlined,
               label: 'Bergabung sejak',

@@ -1,4 +1,5 @@
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/app_exception.dart';
 import '../models/event_model.dart';
 import '../models/submission_draft.dart';
 import '../services/cloudinary_service.dart';
@@ -17,6 +18,18 @@ class SubmissionRepository {
   /// 1) upload poster ke Cloudinary, 2) simpan event ke Firestore.
   /// Status SELALU 'pending' di sini; Security Rules menegakkannya di server.
   Future<EventModel> submitEvent(SubmissionDraft draft) async {
+    // Mahasiswa umum dibatasi jumlah pengajuan pending sekaligus.
+    // Pengajuan yang sudah disetujui/ditolak tidak dihitung.
+    if (draft.userRole == UserRole.user) {
+      final pending = await _fs.countPendingSubmissions(draft.userId);
+      if (pending >= AppLimits.maxPendingForStudent) {
+        throw AppException(
+          'Anda sudah memiliki $pending pengajuan yang menunggu pemeriksaan '
+          '(maksimal ${AppLimits.maxPendingForStudent}). Tunggu hingga admin '
+          'memprosesnya sebelum mengajukan lagi.',
+        );
+      }
+    }
     final upload = await _cloudinary.uploadImage(draft.posterBytes);
     final id = _fs.newEventId();
 

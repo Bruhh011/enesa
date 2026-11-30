@@ -53,6 +53,7 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<AdminRepository>(() => AdminRepository(
         firestoreService: sl<FirestoreService>(),
         cloudinaryService: sl<CloudinaryService>(),
+        authService: sl<FirebaseAuthService>(),
       ));
 
   // BLoCs (factory: instance baru per BlocProvider)
