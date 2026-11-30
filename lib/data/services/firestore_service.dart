@@ -28,14 +28,6 @@ class FirestoreService {
   Future<void> updateUser(String uid, JsonMap data) =>
       _users.doc(uid).update(data);
 
-  /// Admin: seluruh pengguna, terbaru dulu.
-  Stream<QuerySnapshot<JsonMap>> watchUsers({int limit = 300}) {
-    return _users
-        .orderBy('createdAt', descending: true)
-        .limit(limit)
-        .snapshots();
-  }
-
   // ----- events -----
   /// Butuh composite index: events (status ASC, eventDate ASC).
   Stream<QuerySnapshot<JsonMap>> watchApprovedEvents({int limit = 100}) {
@@ -73,17 +65,6 @@ class FirestoreService {
       _events.doc(eventId).update(data);
 
   Future<void> deleteEvent(String eventId) => _events.doc(eventId).delete();
-
-  /// Jumlah pengajuan pending milik satu pengguna (maks. 10 dibaca).
-  /// Filter kesetaraan ganda: tidak butuh composite index.
-  Future<int> countPendingSubmissions(String uid) async {
-    final snap = await _events
-        .where('submittedBy', isEqualTo: uid)
-        .where('status', isEqualTo: EventStatus.pending)
-        .limit(10)
-        .get();
-    return snap.size;
-  }
 
   Future<DocumentSnapshot<JsonMap>> getEvent(String eventId) =>
       _events.doc(eventId).get();

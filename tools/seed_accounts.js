@@ -19,7 +19,6 @@ const { FieldValue } = admin.firestore;
 
 const ACCOUNTS = [
   { email: 'mahasiswa@enesa.test', password: 'Mahasiswa123', fullName: 'Rian Pratama', role: 'user' },
-  { email: 'penyelenggara@enesa.test', password: 'Penyelenggara123', fullName: 'BEM Fakultas Teknik', role: 'organizer' },
   { email: 'admin@enesa.test', password: 'Admin12345', fullName: 'Admin Kemahasiswaan UNESA', role: 'admin' },
 ];
 

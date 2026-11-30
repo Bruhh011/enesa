@@ -31,10 +31,6 @@ import 'app_routes.dart';
 import 'go_router_refresh_stream.dart';
 import '../bloc/profile/profile_bloc.dart';
 import '../widgets/profile/profile_feedback_listener.dart';
-<<<<<<< HEAD
-=======
-import '../page/admin/user_management_page.dart';
->>>>>>> cf86dcf (tambah peran pengguna dan kelola pengajuan)
 
 class AppRouter {
   AppRouter._();
@@ -134,12 +130,6 @@ class AppRouter {
               GoRoute(
                 path: Routes.adminEvents,
                 builder: (_, __) => const EventManagementPage(),
-              ),
-            ]),
-            StatefulShellBranch(routes: [
-              GoRoute(
-                path: Routes.adminUsers,
-                builder: (_, __) => const UserManagementPage(),
               ),
             ]),
             StatefulShellBranch(routes: [
