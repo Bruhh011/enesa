@@ -3,8 +3,6 @@ import 'package:firebase_core/firebase_core.dart';
 
 import '../../core/utils/app_exception.dart';
 
-import '../../core/utils/app_exception.dart';
-
 class FirebaseAuthService {
   FirebaseAuthService(this._auth);
   final FirebaseAuth _auth;
@@ -75,8 +73,6 @@ class FirebaseAuthService {
     }
   }
 
-<<<<<<< HEAD
-=======
   /// Membuat akun Auth baru TANPA mengganti sesi admin yang sedang login:
   /// memakai instance Firebase kedua yang sementara, lalu dihapus.
   /// Mengembalikan UID akun baru.
@@ -105,7 +101,6 @@ class FirebaseAuthService {
     }
   }
 
->>>>>>> cf86dcf (tambah peran pengguna dan kelola pengajuan)
   Future<void> deleteCurrentUser() async {
     await _auth.currentUser?.delete();
   }
