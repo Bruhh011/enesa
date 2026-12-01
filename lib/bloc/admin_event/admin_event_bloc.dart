@@ -116,7 +116,7 @@ class AdminEventBloc extends Bloc<AdminEventEvent, AdminEventState> {
     }
   }
 
- Future<void> _onDelete(
+  Future<void> _onDelete(
       AdminEventDeleteRequested e, Emitter<AdminEventState> emit) async {
     try {
       await _repo.deleteEvent(e.event.eventId);
@@ -126,11 +126,15 @@ class AdminEventBloc extends Bloc<AdminEventEvent, AdminEventState> {
     }
   }
 
+  /// Kirim notifikasi sekali pakai (Success/Error) lalu pulihkan daftar.
+  /// PENTING: state dibaca SAAT INI, bukan sebelum `await`. Selama menunggu
+  /// konfirmasi server, stream Firestore sudah memperbarui daftar; memulihkan
+  /// state lama akan memunculkan kembali data yang sudah dihapus.
   void _notify(AdminEventState message, Emitter<AdminEventState> emit) {
     final loaded = state;
     emit(message);
     if (loaded is AdminEventLoaded) emit(loaded);
-  }	
+  }
 
   @override
   Future<void> close() async {

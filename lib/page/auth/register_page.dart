@@ -10,6 +10,8 @@ import '../../bloc/auth/auth_event.dart';
 import '../../bloc/auth/auth_state.dart';
 import '../../widgets/auth/auth_header.dart';
 import '../../widgets/auth/password_field.dart';
+import '../../core/utils/responsive.dart';
+import '../../widgets/common/app_dialog.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -54,18 +56,18 @@ class _RegisterPageState extends State<RegisterPage> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthError) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(
-              content: Text(state.message),
-              backgroundColor: AppColors.error,
-            ));
+          showErrorDialog(context, title: 'Gagal Mendaftar', message: state.message);
         }
       },
       child: Scaffold(
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+            padding: EdgeInsets.fromLTRB(
+              context.sidePadding(24, Breakpoints.narrowMax),
+              32,
+              context.sidePadding(24, Breakpoints.narrowMax),
+              24,
+            ),
             child: Form(
               key: _formKey,
               child: Column(

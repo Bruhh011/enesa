@@ -8,6 +8,7 @@ import '../../data/models/user_model.dart';
 import '../../router/app_routes.dart';
 import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/auth/auth_state.dart';
+import '../../core/utils/cloudinary_url.dart';
 
 /// Brand bar + sapaan pengguna + notifikasi + avatar.
 class HomeHeader extends StatelessWidget {
@@ -37,7 +38,7 @@ class HomeHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Halo, ${user?.firstName ?? 'Mahasiswa'}!',
+                    'Halo, ${user?.firstName ?? 'Mahasiswa'}! 👋',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style:
@@ -97,7 +98,9 @@ class _Avatar extends StatelessWidget {
       radius: 20,
       backgroundColor: AppColors.accent.withValues(alpha: 0.25),
       backgroundImage:
-          (photo != null && photo.isNotEmpty) ? NetworkImage(photo) : null,
+          (photo != null && photo.isNotEmpty)
+          ? NetworkImage(CloudinaryUrl.avatar(photo, size: 128))
+          : null,
       child: (photo != null && photo.isNotEmpty)
           ? null
           : Text(initial,

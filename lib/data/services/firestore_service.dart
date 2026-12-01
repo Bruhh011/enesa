@@ -74,6 +74,18 @@ class FirestoreService {
 
   Future<void> deleteEvent(String eventId) => _events.doc(eventId).delete();
 
+  /// Daftar akun berperan penyelenggara (filter satu field: tanpa index).
+  Stream<QuerySnapshot<JsonMap>> watchOrganizers() => _users
+      .where('role', isEqualTo: UserRole.organizer)
+      .snapshots();
+
+  /// Event approved milik satu penyelenggara. Filter kesetaraan ganda:
+  /// tidak butuh composite index (diurutkan di sisi klien).
+  Stream<QuerySnapshot<JsonMap>> watchApprovedEventsBy(String uid) => _events
+      .where('submittedBy', isEqualTo: uid)
+      .where('status', isEqualTo: EventStatus.approved)
+      .snapshots();
+
   /// Jumlah pengajuan pending milik satu pengguna (maks. 10 dibaca).
   /// Filter kesetaraan ganda: tidak butuh composite index.
   Future<int> countPendingSubmissions(String uid) async {

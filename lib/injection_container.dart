@@ -6,6 +6,7 @@ import 'data/repositories/admin_repository.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/category_repository.dart';
 import 'data/repositories/event_repository.dart';
+import 'data/repositories/organizer_repository.dart';
 import 'data/repositories/submission_repository.dart';
 import 'data/repositories/wishlist_repository.dart';
 import 'data/services/cloudinary_service.dart';
@@ -15,6 +16,8 @@ import 'bloc/admin_event/admin_event_bloc.dart';
 import 'bloc/approval/approval_bloc.dart';
 import 'bloc/auth/auth_bloc.dart';
 import 'bloc/dashboard/dashboard_bloc.dart';
+import 'bloc/organizer/organizer_bloc.dart';
+import 'bloc/organizer_profile/organizer_profile_bloc.dart';
 import 'bloc/profile/profile_bloc.dart';
 import 'bloc/user_management/user_management_bloc.dart';
 import 'bloc/event/event_bloc.dart';
@@ -40,6 +43,8 @@ Future<void> initDependencies() async {
       ));
   sl.registerLazySingleton<EventRepository>(
       () => EventRepository(sl<FirestoreService>()));
+  sl.registerLazySingleton<OrganizerRepository>(
+      () => OrganizerRepository(sl<FirestoreService>()));
   sl.registerLazySingleton<CategoryRepository>(
       () => CategoryRepository(sl<FirestoreService>()));
   sl.registerLazySingleton<WishlistRepository>(
@@ -84,4 +89,8 @@ Future<void> initDependencies() async {
       () => ProfileBloc(authRepository: sl<AuthRepository>()));
   sl.registerFactory<UserManagementBloc>(
       () => UserManagementBloc(adminRepository: sl<AdminRepository>()));
+  sl.registerFactory<OrganizerBloc>(
+      () => OrganizerBloc(organizerRepository: sl<OrganizerRepository>()));
+  sl.registerFactory<OrganizerProfileBloc>(() =>
+      OrganizerProfileBloc(organizerRepository: sl<OrganizerRepository>()));
 }

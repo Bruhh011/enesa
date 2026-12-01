@@ -116,7 +116,7 @@ class _ProfileContent extends StatelessWidget {
           children: [
             _InfoRow(
               icon: Icons.person_outline_rounded,
-              label: 'Nama Lengkap',
+              label: user.isOrganizer ? 'Nama Penyelenggara' : 'Nama Lengkap',
               value: user.fullName,
               trailing: IconButton(
                 tooltip: 'Ubah nama',
@@ -157,6 +157,20 @@ class _ProfileContent extends StatelessWidget {
             ),
           ],
         ),
+        if (user.isOrganizer) ...[
+          const SizedBox(height: 16),
+          _Section(
+            title: 'Penyelenggara',
+            children: [
+              _ActionTile(
+                icon: Icons.storefront_outlined,
+                label: 'Lihat Profil Penyelenggara Saya',
+                onTap: () =>
+                    context.push(Routes.organizerProfilePath(user.uid)),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 16),
         _Section(
           title: 'Keamanan',

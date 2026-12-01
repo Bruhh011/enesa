@@ -17,6 +17,7 @@ import '../../bloc/event/event_bloc.dart';
 import '../../bloc/event/event_event.dart';
 import '../../bloc/event/event_state.dart';
 import '../../widgets/event/event_info_tile.dart';
+import '../../widgets/common/app_dialog.dart';
 
 /// Detail event. Dibungkus BlocProvider<EventBloc> khusus halaman ini (lihat router).
 class EventDetailPage extends StatelessWidget {
@@ -84,120 +85,144 @@ class _DetailBody extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final open = event.isRegistrationOpen;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: AspectRatio(
-            aspectRatio: 4 / 3,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                PosterImage(
-                    url: event.posterUrl, requestWidth: 900, fit: BoxFit.cover),
-                Positioned(
-                  left: 12,
-                  top: 12,
-                  child: CategoryTag(
-                    label: categoryName,
-                    color: CategoryStyle.color(event.categoryId),
-                  ),
-                ),
-                Positioned(
-                  right: 12,
-                  bottom: 12,
-                  child: _StatusBadge(open: open),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(event.title,
-            style: t.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w800, height: 1.25)),
-        const SizedBox(height: 8),
-        Row(
+    final poster = ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: AspectRatio(
+        aspectRatio: 4 / 3,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            const Icon(Icons.apartment_rounded,
-                size: 16, color: AppColors.secondary),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(event.organizer,
-                  style: t.bodyMedium?.copyWith(
-                      color: AppColors.secondary,
-                      fontWeight: FontWeight.w700)),
+            PosterImage(
+                url: event.posterUrl, requestWidth: 900, fit: BoxFit.cover),
+            Positioned(
+              left: 12,
+              top: 12,
+              child: CategoryTag(
+                label: categoryName,
+                color: CategoryStyle.color(event.categoryId),
+              ),
+            ),
+            Positioned(
+              right: 12,
+              bottom: 12,
+              child: _StatusBadge(open: open),
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: EventInfoTile(
-                icon: Icons.calendar_today_outlined,
-                label: 'Tanggal Pelaksanaan',
-                value: AppDateFormat.date(event.eventDate),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: EventInfoTile(
-                icon: Icons.schedule_rounded,
-                label: 'Waktu',
-                value: AppDateFormat.timeRange(event.startTime, event.endTime),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        EventInfoTile(
-          icon: Icons.location_on_outlined,
-          label: 'Lokasi',
-          value: event.location,
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: EventInfoTile(
-                icon: Icons.people_alt_outlined,
-                label: 'Kuota Peserta',
-                value: '${event.quota} Peserta',
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: EventInfoTile(
-                icon: Icons.event_available_outlined,
-                label: 'Batas Pendaftaran',
-                value: AppDateFormat.date(event.registrationDeadline),
-                highlight: open,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        Text('Deskripsi',
-            style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Text(
-            event.description.isEmpty
-                ? 'Belum ada deskripsi untuk acara ini.'
-                : event.description,
-            style: t.bodyMedium?.copyWith(height: 1.55),
-          ),
-        ),
-      ],
+      ),
     );
+
+    final info = <Widget>[
+      Text(event.title,
+          style: t.titleLarge
+              ?.copyWith(fontWeight: FontWeight.w800, height: 1.25)),
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          const Icon(Icons.apartment_rounded,
+              size: 16, color: AppColors.secondary),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(event.organizer,
+                style: t.bodyMedium?.copyWith(
+                    color: AppColors.secondary, fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ),
+      const SizedBox(height: 16),
+      Row(
+        children: [
+          Expanded(
+            child: EventInfoTile(
+              icon: Icons.calendar_today_outlined,
+              label: 'Tanggal Pelaksanaan',
+              value: AppDateFormat.date(event.eventDate),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: EventInfoTile(
+              icon: Icons.schedule_rounded,
+              label: 'Waktu',
+              value: AppDateFormat.timeRange(event.startTime, event.endTime),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      EventInfoTile(
+        icon: Icons.location_on_outlined,
+        label: 'Lokasi',
+        value: event.location,
+      ),
+      const SizedBox(height: 10),
+      Row(
+        children: [
+          Expanded(
+            child: EventInfoTile(
+              icon: Icons.people_alt_outlined,
+              label: 'Kuota Peserta',
+              value: '${event.quota} Peserta',
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: EventInfoTile(
+              icon: Icons.event_available_outlined,
+              label: 'Batas Pendaftaran',
+              value: AppDateFormat.date(event.registrationDeadline),
+              highlight: open,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 20),
+      Text('Deskripsi',
+          style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 8),
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Text(
+          event.description.isEmpty
+              ? 'Belum ada deskripsi untuk acara ini.'
+              : event.description,
+          style: t.bodyMedium?.copyWith(height: 1.55),
+        ),
+      ),
+    ];
+
+    return LayoutBuilder(builder: (context, constraints) {
+      // Layar lebar / landscape: poster di kiri, informasi di kanan.
+      if (constraints.maxWidth >= 840) {
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1200),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                      flex: 5, child: SingleChildScrollView(child: poster)),
+                  const SizedBox(width: 24),
+                  Expanded(flex: 6, child: ListView(children: info)),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        children: [poster, const SizedBox(height: 16), ...info],
+      );
+    });
   }
 }
 
@@ -249,26 +274,33 @@ class _RegisterBar extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: FilledButton.icon(
-          onPressed: canRegister
-              ? () async {
-                  final messenger = ScaffoldMessenger.of(context);
-                  final ok = await UrlOpener.open(event.registrationUrl);
-                  if (!ok) {
-                    messenger
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(const SnackBar(
-                        content:
-                            Text('Tautan pendaftaran tidak dapat dibuka.'),
-                        backgroundColor: AppColors.error,
-                      ));
-                  }
-                }
-              : null,
-          icon: const Icon(Icons.open_in_new_rounded, size: 18),
-          label: Text(event.isRegistrationOpen
-              ? 'Daftar Sekarang'
-              : 'Pendaftaran Ditutup'),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: canRegister
+                    ? () async {
+                        final ok = await UrlOpener.open(event.registrationUrl);
+                        if (!ok && context.mounted) {
+                          showErrorDialog(
+                            context,
+                            title: 'Tautan Tidak Dapat Dibuka',
+                            message:
+                                'Tautan pendaftaran tidak dapat dibuka. Coba lagi nanti atau hubungi penyelenggara.',
+                          );
+                        }
+                      }
+                    : null,
+                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                label: Text(event.isRegistrationOpen
+                    ? 'Daftar Sekarang'
+                    : 'Pendaftaran Ditutup'),
+              ),
+            ),
+          ),
         ),
       ),
     );

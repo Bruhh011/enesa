@@ -15,6 +15,8 @@ import '../../bloc/wishlist/wishlist_bloc.dart';
 import '../../bloc/wishlist/wishlist_event.dart';
 import '../../bloc/wishlist/wishlist_state.dart';
 import '../../widgets/wishlist/wishlist_event_card.dart';
+import '../../widgets/common/adaptive_layout.dart';
+import '../../widgets/common/app_dialog.dart';
 
 class WishlistPage extends StatelessWidget {
   const WishlistPage({super.key});
@@ -55,23 +57,19 @@ class _WishlistContent extends StatelessWidget {
   const _WishlistContent({required this.state});
   final WishlistLoaded state;
 
-  void _remove(BuildContext context, EventModel event) {
+  Future<void> _remove(BuildContext context, EventModel event) async {
     final auth = context.read<AuthBloc>().state;
     if (auth is! AuthAuthenticated) return;
-    final uid = auth.user.uid;
-    final bloc = context.read<WishlistBloc>();
-
-    bloc.add(WishlistRemoveRequested(userId: uid, eventId: event.eventId));
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: const Text('Dihapus dari wishlist'),
-        action: SnackBarAction(
-          label: 'Urungkan',
-          onPressed: () => bloc.add(WishlistAddRequested(
-              userId: uid, eventId: event.eventId, event: event)),
-        ),
-      ));
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Hapus dari wishlist?',
+      message: '"${event.title}" akan dihapus dari wishlist Anda.',
+      confirmLabel: 'Ya, Hapus',
+      destructive: true,
+    );
+    if (ok != true || !context.mounted) return;
+    context.read<WishlistBloc>().add(
+        WishlistRemoveRequested(userId: auth.user.uid, eventId: event.eventId));
   }
 
   @override
@@ -114,15 +112,18 @@ class _WishlistContent extends StatelessWidget {
             ),
           )
         else ...[
-          for (final e in state.events) ...[
-            WishlistEventCard(
-              event: e,
-              categoryName: categoryName(e.categoryId),
-              onTap: () => context.push(Routes.eventDetailPath(e.eventId)),
-              onRemove: () => _remove(context, e),
-            ),
-            const SizedBox(height: 12),
-          ],
+          AdaptiveWrap(
+            children: [
+              for (final e in state.events)
+                WishlistEventCard(
+                  event: e,
+                  categoryName: categoryName(e.categoryId),
+                  onTap: () => context.push(Routes.eventDetailPath(e.eventId)),
+                  onRemove: () => _remove(context, e),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
           const SizedBox(height: 4),
           Container(
             padding: const EdgeInsets.all(16),

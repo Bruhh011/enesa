@@ -12,7 +12,10 @@ import '../../data/models/category_model.dart';
 import '../../data/models/event_form_data.dart';
 import '../../data/models/event_model.dart';
 import '../submission/picker_field.dart';
+import 'time_wheel_picker.dart';
 import '../submission/poster_picker.dart';
+import '../common/adaptive_layout.dart';
+import '../../core/utils/responsive.dart';
 
 /// Form event bersama: pengajuan mahasiswa, tambah & edit oleh admin.
 /// Hanya mengurus input + validasi; penyimpanan ditangani BLoC pemanggil.
@@ -25,6 +28,7 @@ class EventForm extends StatefulWidget {
     required this.onSubmit,
     this.initial,
     this.intro,
+    this.fixedOrganizer,
     this.extraFields = const [],
   });
 
@@ -36,6 +40,10 @@ class EventForm extends StatefulWidget {
   /// Mode edit bila diisi (poster lama dipakai bila tidak diganti).
   final EventModel? initial;
   final String? intro;
+
+  /// Bila diisi, kolom penyelenggara disembunyikan dan nilai ini dipakai
+  /// (mis. nama akun pengaju). Bila null, kolom nama penyelenggara tampil.
+  final String? fixedOrganizer;
 
   /// Widget tambahan di akhir form (mis. saklar publikasi untuk admin).
   final List<Widget> extraFields;
@@ -177,9 +185,10 @@ class _EventFormState extends State<EventForm> {
   }
 
   Future<void> _chooseTime({required bool isStart}) async {
-    final t = await showTimePicker(
-      context: context,
-      initialTime:
+    final t = await showTimeWheelPicker(
+      context,
+      title: isStart ? 'Waktu Mulai' : 'Waktu Selesai',
+      initial:
           (isStart ? _start : _end) ?? const TimeOfDay(hour: 9, minute: 0),
     );
     if (t == null) return;
@@ -228,7 +237,7 @@ class _EventFormState extends State<EventForm> {
       title: _title.text,
       description: _description.text,
       categoryId: _categoryId!,
-      organizer: _organizer.text,
+      organizer: widget.fixedOrganizer ?? _organizer.text,
       eventDate: _eventDate!,
       startTime: AppDateFormat.time(_start!),
       endTime: AppDateFormat.time(_end!),
@@ -245,7 +254,9 @@ class _EventFormState extends State<EventForm> {
     final t = Theme.of(context).textTheme;
     final loading = widget.loading;
 
-    return Column(
+    return MaxWidth(
+      maxWidth: Breakpoints.formMax,
+      child: Column(
       children: [
         Expanded(
           child: AbsorbPointer(
@@ -314,17 +325,29 @@ class _EventFormState extends State<EventForm> {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  TextFormField(
-                    controller: _organizer,
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                    validator: (v) =>
-                        Validators.requiredField(v, 'Nama penyelenggara'),
-                    decoration: const InputDecoration(
-                      labelText: 'Nama Penyelenggara',
-                      prefixIcon: Icon(Icons.apartment_rounded),
+                  if (widget.fixedOrganizer != null)
+                    TextFormField(
+                      initialValue: widget.fixedOrganizer,
+                      enabled: false,
+                      decoration: const InputDecoration(
+                        labelText: 'Penyelenggara',
+                        helperText:
+                            'Diambil dari nama akun Anda. Ubah di halaman Profil.',
+                        prefixIcon: Icon(Icons.apartment_rounded),
+                      ),
+                    )
+                  else
+                    TextFormField(
+                      controller: _organizer,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      validator: (v) =>
+                          Validators.requiredField(v, 'Nama penyelenggara'),
+                      decoration: const InputDecoration(
+                        labelText: 'Nama Penyelenggara',
+                        prefixIcon: Icon(Icons.apartment_rounded),
+                      ),
                     ),
-                  ),
                   const SizedBox(height: 14),
                   TextFormField(
                     controller: _description,
@@ -469,6 +492,6 @@ class _EventFormState extends State<EventForm> {
           ),
         ),
       ],
-    );
+    ));
   }
 }

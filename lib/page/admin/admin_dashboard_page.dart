@@ -102,7 +102,6 @@ class _Content extends StatelessWidget {
               label: 'Menunggu Persetujuan',
               value: state.pending,
               color: const Color(0xFFD97706),
-              hint: state.pending > 0 ? 'Perlu Tindakan' : null,
               onTap: () => context.go(Routes.adminApproval),
             ),
             StatCard(
@@ -110,7 +109,6 @@ class _Content extends StatelessWidget {
               label: 'Acara Disetujui',
               value: state.approved,
               color: AppColors.success,
-              hint: 'Tampil di Mahasiswa',
               onTap: () => context.go(Routes.adminEvents),
             ),
             StatCard(

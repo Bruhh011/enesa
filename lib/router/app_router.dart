@@ -32,6 +32,12 @@ import 'go_router_refresh_stream.dart';
 import '../bloc/profile/profile_bloc.dart';
 import '../widgets/profile/profile_feedback_listener.dart';
 import '../page/admin/user_management_page.dart';
+import '../bloc/organizer/organizer_bloc.dart';
+import '../bloc/organizer/organizer_event.dart';
+import '../bloc/organizer_profile/organizer_profile_bloc.dart';
+import '../bloc/organizer_profile/organizer_profile_event.dart';
+import '../page/organizer/organizer_profile_page.dart';
+import '../page/organizer/organizers_page.dart';
 
 class AppRouter {
   AppRouter._();
@@ -64,6 +70,16 @@ class AppRouter {
             ]),
             StatefulShellBranch(routes: [
               GoRoute(
+                path: Routes.organizers,
+                builder: (_, __) => BlocProvider<OrganizerBloc>(
+                  create: (_) => sl<OrganizerBloc>()
+                    ..add(const OrganizersFetchRequested()),
+                  child: const OrganizersPage(),
+                ),
+              ),
+            ]),
+            StatefulShellBranch(routes: [
+              GoRoute(
                 path: Routes.wishlist,
                 builder: (_, __) => const WishlistPage(),
               ),
@@ -87,6 +103,17 @@ class AppRouter {
               create: (_) =>
                   sl<EventBloc>()..add(EventDetailRequested(id)),
               child: EventDetailPage(eventId: id),
+            );
+          },
+        ),
+        GoRoute(
+          path: Routes.organizerProfile,
+          builder: (_, state) {
+            final id = state.pathParameters['id']!;
+            return BlocProvider<OrganizerProfileBloc>(
+              create: (_) => sl<OrganizerProfileBloc>()
+                ..add(OrganizerProfileRequested(id)),
+              child: OrganizerProfilePage(organizerId: id),
             );
           },
         ),

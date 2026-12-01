@@ -46,6 +46,7 @@ class SubmissionFormPage extends StatelessWidget {
           body: EventForm(
             categories: categories,
             loading: state is SubmissionLoading,
+            fixedOrganizer: auth is AuthAuthenticated ? auth.user.fullName : null,
             submitLabel: 'Kirim Pengajuan',
             intro: 'Isi informasi event dengan lengkap. Event akan tampil '
                 'setelah disetujui admin.'

@@ -7,9 +7,12 @@ class Routes {
   // Mahasiswa (bottom navigation)
   static const home = '/';
   static const explore = '/explore';
+  static const organizers = '/organizers';
   static const wishlist = '/wishlist';
   static const profile = '/profile';
 
+  static const organizerProfile = '/organizer/:id';
+  static String organizerProfilePath(String id) => '/organizer/$id';
   static const eventDetail = '/event/:id';
   static String eventDetailPath(String id) => '/event/$id';
   static const submissionNew = '/submission/new';
