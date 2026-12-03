@@ -309,7 +309,7 @@ class _EventFormState extends State<EventForm> {
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
-                    value: _categoryId,
+                    initialValue: _categoryId,
                     isExpanded: true,
                     validator: (v) =>
                         v == null ? 'Kategori wajib dipilih' : null,

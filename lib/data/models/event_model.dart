@@ -54,6 +54,38 @@ class EventModel extends Equatable {
   bool get isApproved => status == EventStatus.approved;
   bool get isRegistrationOpen => DateTime.now().isBefore(registrationDeadline);
 
+  /// Waktu selesai acara. Bila `endTime` tidak valid, dianggap berakhir pada
+  /// akhir hari pelaksanaan (23:59).
+  DateTime get eventEndDateTime {
+    final parts = endTime.split(':');
+    final hour = parts.length == 2 ? int.tryParse(parts[0]) : null;
+    final minute = parts.length == 2 ? int.tryParse(parts[1]) : null;
+    if (hour == null ||
+        minute == null ||
+        hour < 0 ||
+        hour > 23 ||
+        minute < 0 ||
+        minute > 59) {
+      return DateTime(eventDate.year, eventDate.month, eventDate.day, 23, 59);
+    }
+    return DateTime(
+        eventDate.year, eventDate.month, eventDate.day, hour, minute);
+  }
+
+  bool hasEndedAt(DateTime now) => !now.isBefore(eventEndDateTime);
+
+  /// Event dianggap lewat masa setelah jam selesai pada tanggal acara.
+  bool get hasEnded => hasEndedAt(DateTime.now());
+
+  /// Approved tetapi sudah lewat masa -> ditampilkan sebagai "Berakhir".
+  bool get isEnded => isApproved && hasEnded;
+
+  /// Status efektif untuk tampilan. Nilai [EventStatus.ended] tidak disimpan.
+  String get effectiveStatus => isEnded ? EventStatus.ended : status;
+
+  /// Boleh mendaftar bila sudah disetujui, belum berakhir, dan masih terbuka.
+  bool get canRegister => isApproved && !hasEnded && isRegistrationOpen;
+
   factory EventModel.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data() ?? {};
     final eventDate = parseTimestamp(d['eventDate']) ?? DateTime.now();

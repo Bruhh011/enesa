@@ -12,6 +12,11 @@ class EventStatus {
   static const pending = 'pending';
   static const approved = 'approved';
   static const rejected = 'rejected';
+
+  /// Status turunan untuk event approved yang sudah lewat masa.
+  /// Nilai ini HANYA dipakai untuk tampilan dan tidak pernah ditulis ke
+  /// Firestore; status tersimpan tetap [approved].
+  static const ended = 'ended';
 }
 
 class UserRole {

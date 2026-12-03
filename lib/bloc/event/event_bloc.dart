@@ -30,6 +30,7 @@ class EventBloc extends Bloc<EventEvent, EventState> {
   final EventRepository _eventRepo;
   final CategoryRepository _categoryRepo;
   StreamSubscription<List<EventModel>>? _subscription;
+  Timer? _midnightRefresh;
   List<CategoryModel> _categories = const [];
 
   Future<void> _onFetch(
@@ -42,6 +43,18 @@ class EventBloc extends Bloc<EventEvent, EventState> {
           onError: (Object e) =>
               add(EventsStreamFailed(ErrorMapper.message(e))),
         );
+    _scheduleMidnightRefresh();
+  }
+
+  /// Muat ulang daftar tepat setelah tengah malam agar event yang baru lewat
+  /// masa langsung ditarik dari tampilan publik saat aplikasi tetap terbuka.
+  void _scheduleMidnightRefresh() {
+    _midnightRefresh?.cancel();
+    final now = DateTime.now();
+    final next = DateTime(now.year, now.month, now.day + 1, 0, 1);
+    _midnightRefresh = Timer(next.difference(now), () {
+      if (!isClosed) add(const EventFetchRequested());
+    });
   }
 
   void _onStreamUpdated(EventsStreamUpdated e, Emitter<EventState> emit) {
@@ -94,6 +107,7 @@ class EventBloc extends Bloc<EventEvent, EventState> {
   }
 
   Future<void> _onReset(EventReset e, Emitter<EventState> emit) async {
+    _midnightRefresh?.cancel();
     await _subscription?.cancel();
     _subscription = null;
     emit(const EventInitial());
@@ -101,6 +115,7 @@ class EventBloc extends Bloc<EventEvent, EventState> {
 
   @override
   Future<void> close() async {
+    _midnightRefresh?.cancel();
     await _subscription?.cancel();
     return super.close();
   }

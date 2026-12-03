@@ -17,6 +17,9 @@ class Routes {
   static String eventDetailPath(String id) => '/event/$id';
   static const submissionNew = '/submission/new';
   static const submissionStatus = '/submission/status';
+  static const submissionEdit = '/submission/:id/edit';
+  static String submissionEditPath(String id) => '/submission/$id/edit';
+  static const notifications = '/notifications';
 
   // Admin
   static const adminDashboard = '/admin';

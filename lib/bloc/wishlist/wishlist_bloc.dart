@@ -30,11 +30,13 @@ class WishlistBloc extends Bloc<WishlistEvent, WishlistState> {
   final WishlistRepository _repo;
   final EventRepository _eventRepo;
   StreamSubscription<List<WishlistModel>>? _subscription;
+  Timer? _midnightRefresh;
   final Map<String, EventModel> _eventCache = {};
 
   List<EventModel> _eventsFor(List<WishlistModel> items) => items
       .map((i) => _eventCache[i.eventId])
       .whereType<EventModel>()
+      .where((e) => !e.hasEnded)
       .toList();
 
   Future<void> _onFetch(
@@ -47,6 +49,18 @@ class WishlistBloc extends Bloc<WishlistEvent, WishlistState> {
           onError: (Object err) =>
               add(WishlistStreamFailed(ErrorMapper.message(err))),
         );
+    _scheduleMidnightRefresh(e.userId);
+  }
+
+  /// Buang event yang lewat masa tepat setelah tengah malam tanpa menunggu
+  /// perubahan data wishlist di Firestore.
+  void _scheduleMidnightRefresh(String userId) {
+    _midnightRefresh?.cancel();
+    final now = DateTime.now();
+    final next = DateTime(now.year, now.month, now.day + 1, 0, 1);
+    _midnightRefresh = Timer(next.difference(now), () {
+      if (!isClosed) add(WishlistFetchRequested(userId));
+    });
   }
 
   Future<void> _onStreamUpdated(
@@ -120,6 +134,7 @@ class WishlistBloc extends Bloc<WishlistEvent, WishlistState> {
 
   Future<void> _onReset(
       WishlistReset e, Emitter<WishlistState> emit) async {
+    _midnightRefresh?.cancel();
     await _subscription?.cancel();
     _subscription = null;
     _eventCache.clear();
@@ -128,6 +143,7 @@ class WishlistBloc extends Bloc<WishlistEvent, WishlistState> {
 
   @override
   Future<void> close() async {
+    _midnightRefresh?.cancel();
     await _subscription?.cancel();
     return super.close();
   }

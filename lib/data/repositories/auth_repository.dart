@@ -72,7 +72,7 @@ class AuthRepository {
     await Future.wait([
       _fs.updateUser(uid, {
         'fullName': fullName.trim(),
-        if (photoUrl != null) 'photoUrl': photoUrl,
+        'photoUrl': ?photoUrl,
         'updatedAt': FieldValue.serverTimestamp(),
       }),
       _auth.updateDisplayName(fullName.trim()),

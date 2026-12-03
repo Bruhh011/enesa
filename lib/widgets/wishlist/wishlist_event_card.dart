@@ -25,6 +25,9 @@ class WishlistEventCard extends StatelessWidget {
   final VoidCallback onRemove;
 
   ({String label, Color color}) get _status {
+    if (event.hasEnded) {
+      return (label: 'Acara Berakhir', color: AppColors.textSecondary);
+    }
     final left = event.registrationDeadline.difference(DateTime.now());
     if (left.isNegative) {
       return (label: 'Pendaftaran Ditutup', color: AppColors.error);
@@ -40,7 +43,7 @@ class WishlistEventCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final status = _status;
     final canRegister =
-        event.isRegistrationOpen && event.registrationUrl.trim().isNotEmpty;
+        event.canRegister && event.registrationUrl.trim().isNotEmpty;
 
     return Material(
       color: Colors.white,

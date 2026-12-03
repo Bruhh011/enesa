@@ -37,10 +37,15 @@ class FirestoreService {
   }
 
   // ----- events -----
+  /// Hanya event approved yang belum lewat tanggal pelaksanaan.
   /// Butuh composite index: events (status ASC, eventDate ASC).
   Stream<QuerySnapshot<JsonMap>> watchApprovedEvents({int limit = 100}) {
+    final now = DateTime.now();
+    final startOfToday = DateTime(now.year, now.month, now.day);
     return _events
         .where('status', isEqualTo: EventStatus.approved)
+        .where('eventDate',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
         .orderBy('eventDate')
         .limit(limit)
         .snapshots();

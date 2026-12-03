@@ -25,16 +25,11 @@ class OrganizerProfileLoaded extends OrganizerProfileState {
   /// Event approved milik penyelenggara (urut tanggal naik).
   final List<EventModel> events;
 
-  DateTime get _today {
-    final n = DateTime.now();
-    return DateTime(n.year, n.month, n.day);
-  }
-
   List<EventModel> get upcoming =>
-      events.where((e) => !e.eventDate.isBefore(_today)).toList();
+      events.where((e) => !e.hasEnded).toList();
 
   List<EventModel> get past => events
-      .where((e) => e.eventDate.isBefore(_today))
+      .where((e) => e.hasEnded)
       .toList()
     ..sort((a, b) => b.eventDate.compareTo(a.eventDate));
 

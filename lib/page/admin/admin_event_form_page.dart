@@ -14,7 +14,7 @@ import '../../widgets/submission/status_badge.dart';
 import '../../widgets/common/app_dialog.dart';
 
 /// Tambah (eventId == null) atau ubah event oleh admin.
-/// Dibungkus BlocProvider<AdminEventBloc> khusus halaman ini (lihat router).
+/// Dibungkus `BlocProvider<AdminEventBloc>` khusus halaman ini (lihat router).
 class AdminEventFormPage extends StatefulWidget {
   const AdminEventFormPage({super.key, this.eventId});
   final String? eventId;
@@ -31,7 +31,7 @@ class _AdminEventFormPageState extends State<AdminEventFormPage> {
   // (Loading/Error) selama proses simpan.
   AdminEventFormReady? _ready;
 
-  Future<void> _finish(BuildContext context, String message) async {
+  Future<void> _finish(String message) async {
     await showSuccessDialog(context, message: message);
     if (mounted) context.pop();
   }
@@ -43,7 +43,7 @@ class _AdminEventFormPageState extends State<AdminEventFormPage> {
         if (state is AdminEventFormReady) {
           setState(() => _ready = state);
         } else if (state is AdminEventSuccess) {
-          _finish(context, state.message);
+          _finish(state.message);
         } else if (state is AdminEventError && _ready != null) {
           showErrorDialog(context,
               title: 'Gagal Menyimpan', message: state.message);

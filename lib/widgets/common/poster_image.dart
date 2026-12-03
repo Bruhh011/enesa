@@ -34,8 +34,8 @@ class PosterImage extends StatelessWidget {
             : CachedNetworkImage(
                 imageUrl: CloudinaryUrl.optimize(url, width: requestWidth),
                 fit: fit,
-                placeholder: (_, __) => const SkeletonBox(radius: 0),
-                errorWidget: (_, __, ___) => const _Fallback(),
+                placeholder: (_, _) => const SkeletonBox(radius: 0),
+                errorWidget: (_, _, _) => const _Fallback(),
               ),
       ),
     );

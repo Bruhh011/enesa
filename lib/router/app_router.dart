@@ -21,6 +21,8 @@ import '../bloc/event/event_event.dart';
 import '../page/event/event_detail_page.dart';
 import '../page/event/explore_page.dart';
 import '../page/home/home_page.dart';
+import '../page/notifications/notifications_page.dart';
+import '../page/submission/submission_edit_page.dart';
 import '../page/submission/submission_form_page.dart';
 import '../page/submission/submission_status_page.dart';
 import '../injection_container.dart';
@@ -49,10 +51,10 @@ class AppRouter {
       redirect: (context, state) =>
           _redirect(authBloc.state, state.matchedLocation),
       routes: [
-        GoRoute(path: Routes.splash, builder: (_, __) => const SplashPage()),
-        GoRoute(path: Routes.login, builder: (_, __) => const LoginPage()),
+        GoRoute(path: Routes.splash, builder: (_, _) => const SplashPage()),
+        GoRoute(path: Routes.login, builder: (_, _) => const LoginPage()),
         GoRoute(
-            path: Routes.register, builder: (_, __) => const RegisterPage()),
+            path: Routes.register, builder: (_, _) => const RegisterPage()),
 
         // ----- Mahasiswa -----
         StatefulShellRoute.indexedStack(
@@ -60,18 +62,18 @@ class AppRouter {
               UserShell(navigationShell: shell),
           branches: [
             StatefulShellBranch(routes: [
-              GoRoute(path: Routes.home, builder: (_, __) => const HomePage()),
+              GoRoute(path: Routes.home, builder: (_, _) => const HomePage()),
             ]),
             StatefulShellBranch(routes: [
               GoRoute(
                 path: Routes.explore,
-                builder: (_, __) => const ExplorePage(),
+                builder: (_, _) => const ExplorePage(),
               ),
             ]),
             StatefulShellBranch(routes: [
               GoRoute(
                 path: Routes.organizers,
-                builder: (_, __) => BlocProvider<OrganizerBloc>(
+                builder: (_, _) => BlocProvider<OrganizerBloc>(
                   create: (_) => sl<OrganizerBloc>()
                     ..add(const OrganizersFetchRequested()),
                   child: const OrganizersPage(),
@@ -81,13 +83,13 @@ class AppRouter {
             StatefulShellBranch(routes: [
               GoRoute(
                 path: Routes.wishlist,
-                builder: (_, __) => const WishlistPage(),
+                builder: (_, _) => const WishlistPage(),
               ),
             ]),
             StatefulShellBranch(routes: [
               GoRoute(
                 path: Routes.profile,
-                builder: (_, __) => BlocProvider<ProfileBloc>(
+                builder: (_, _) => BlocProvider<ProfileBloc>(
                   create: (_) => sl<ProfileBloc>(),
                   child: const ProfileFeedbackListener(child: ProfilePage()),
                 ),
@@ -107,6 +109,18 @@ class AppRouter {
           },
         ),
         GoRoute(
+          path: Routes.notifications,
+          builder: (context, _) {
+            final auth = context.read<AuthBloc>().state;
+            final uid = auth is AuthAuthenticated ? auth.user.uid : '';
+            return BlocProvider<SubmissionBloc>(
+              create: (_) =>
+                  sl<SubmissionBloc>()..add(SubmissionFetchRequested(uid)),
+              child: const NotificationsPage(),
+            );
+          },
+        ),
+        GoRoute(
           path: Routes.organizerProfile,
           builder: (_, state) {
             final id = state.pathParameters['id']!;
@@ -119,20 +133,33 @@ class AppRouter {
         ),
         GoRoute(
           path: Routes.submissionNew,
-          builder: (_, __) => BlocProvider<SubmissionBloc>(
+          builder: (_, _) => BlocProvider<SubmissionBloc>(
             create: (_) => sl<SubmissionBloc>(),
             child: const SubmissionFormPage(),
           ),
         ),
         GoRoute(
           path: Routes.submissionStatus,
-          builder: (context, __) {
+          builder: (context, _) {
             final auth = context.read<AuthBloc>().state;
             final uid = auth is AuthAuthenticated ? auth.user.uid : '';
             return BlocProvider<SubmissionBloc>(
               create: (_) =>
                   sl<SubmissionBloc>()..add(SubmissionFetchRequested(uid)),
               child: const SubmissionStatusPage(),
+            );
+          },
+        ),
+        GoRoute(
+          path: Routes.submissionEdit,
+          builder: (context, state) {
+            final id = state.pathParameters['id']!;
+            final auth = context.read<AuthBloc>().state;
+            final uid = auth is AuthAuthenticated ? auth.user.uid : '';
+            return BlocProvider<SubmissionBloc>(
+              create: (_) => sl<SubmissionBloc>()
+                ..add(SubmissionEditRequested(id, uid)),
+              child: SubmissionEditPage(eventId: id),
             );
           },
         ),
@@ -145,31 +172,31 @@ class AppRouter {
             StatefulShellBranch(routes: [
               GoRoute(
                 path: Routes.adminDashboard,
-                builder: (_, __) => const AdminDashboardPage(),
+                builder: (_, _) => const AdminDashboardPage(),
               ),
             ]),
             StatefulShellBranch(routes: [
               GoRoute(
                 path: Routes.adminApproval,
-                builder: (_, __) => const ApprovalPage(),
+                builder: (_, _) => const ApprovalPage(),
               ),
             ]),
             StatefulShellBranch(routes: [
               GoRoute(
                 path: Routes.adminEvents,
-                builder: (_, __) => const EventManagementPage(),
+                builder: (_, _) => const EventManagementPage(),
               ),
             ]),
             StatefulShellBranch(routes: [
               GoRoute(
                 path: Routes.adminUsers,
-                builder: (_, __) => const UserManagementPage(),
+                builder: (_, _) => const UserManagementPage(),
               ),
             ]),
             StatefulShellBranch(routes: [
               GoRoute(
                 path: Routes.adminProfile,
-                builder: (_, __) => BlocProvider<ProfileBloc>(
+                builder: (_, _) => BlocProvider<ProfileBloc>(
                   create: (_) => sl<ProfileBloc>(),
                   child:
                       const ProfileFeedbackListener(child: AdminProfilePage()),
@@ -180,7 +207,7 @@ class AppRouter {
         ),
         GoRoute(
           path: Routes.adminEventNew,
-          builder: (_, __) => BlocProvider<AdminEventBloc>(
+          builder: (_, _) => BlocProvider<AdminEventBloc>(
             create: (_) =>
                 sl<AdminEventBloc>()..add(const AdminEventFormRequested()),
             child: const AdminEventFormPage(),

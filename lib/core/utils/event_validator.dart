@@ -24,6 +24,7 @@ class EventValidator {
     if (e.registrationDeadline.isAfter(DateTime(d.year, d.month, d.day, 23, 59))) {
       p.add('batas pendaftaran setelah tanggal acara');
     }
+    if (e.hasEnded) p.add('tanggal acara sudah lewat');
     return p;
   }
 

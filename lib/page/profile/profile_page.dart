@@ -155,6 +155,11 @@ class _ProfileContent extends StatelessWidget {
               label: 'Status Pengajuan',
               onTap: () => context.push(Routes.submissionStatus),
             ),
+            _ActionTile(
+              icon: Icons.notifications_none_rounded,
+              label: 'Notifikasi',
+              onTap: () => context.push(Routes.notifications),
+            ),
           ],
         ),
         if (user.isOrganizer) ...[

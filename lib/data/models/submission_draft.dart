@@ -18,7 +18,7 @@ class SubmissionDraft extends Equatable {
     required this.quota,
     required this.registrationDeadline,
     required this.registrationUrl,
-    required this.posterBytes,
+    this.posterBytes,
   });
 
   final String userId;
@@ -36,7 +36,9 @@ class SubmissionDraft extends Equatable {
   final int quota;
   final DateTime registrationDeadline;
   final String registrationUrl;
-  final Uint8List posterBytes;
+
+  /// null pada mode edit bila poster lama tidak diganti.
+  final Uint8List? posterBytes;
 
   @override
   List<Object?> get props => [

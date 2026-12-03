@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/constants/app_constants.dart';
 import '../../core/utils/error_mapper.dart';
 import '../../data/models/event_model.dart';
 import '../../data/repositories/submission_repository.dart';
@@ -18,6 +19,8 @@ class SubmissionBloc extends Bloc<SubmissionEvent, SubmissionState> {
         super(const SubmissionInitial()) {
     on<SubmissionCreateRequested>(_onCreate);
     on<SubmissionFetchRequested>(_onFetch);
+    on<SubmissionEditRequested>(_onEdit);
+    on<SubmissionResubmitRequested>(_onResubmit);
     on<SubmissionStatusUpdated>(_onStatusUpdated);
     on<SubmissionStreamFailed>((e, emit) => emit(SubmissionError(e.message)));
     on<SubmissionFilterChanged>(_onFilterChanged);
@@ -34,6 +37,42 @@ class SubmissionBloc extends Bloc<SubmissionEvent, SubmissionState> {
       emit(SubmissionSuccess(event.title));
     } catch (err, stack) {
       debugPrint('[Submission] gagal mengirim pengajuan: $err\n$stack');
+      emit(SubmissionError(ErrorMapper.message(err)));
+    }
+  }
+
+  Future<void> _onEdit(
+      SubmissionEditRequested e, Emitter<SubmissionState> emit) async {
+    emit(const SubmissionLoading('Memuat pengajuan...'));
+    try {
+      final event =
+          await _repo.getOwnSubmission(eventId: e.eventId, userId: e.userId);
+      if (event == null) {
+        emit(const SubmissionError(
+            'Pengajuan tidak ditemukan atau bukan milik Anda.'));
+        return;
+      }
+      if (event.status != EventStatus.rejected) {
+        emit(const SubmissionError(
+            'Hanya pengajuan yang ditolak yang dapat diajukan ulang.'));
+        return;
+      }
+      emit(SubmissionEditReady(event));
+    } catch (err, stack) {
+      debugPrint('[Submission] gagal memuat pengajuan: $err\n$stack');
+      emit(SubmissionError(ErrorMapper.message(err)));
+    }
+  }
+
+  Future<void> _onResubmit(
+      SubmissionResubmitRequested e, Emitter<SubmissionState> emit) async {
+    emit(const SubmissionLoading(
+        'Mengunggah poster & mengirim ulang pengajuan...'));
+    try {
+      await _repo.resubmitEvent(original: e.original, draft: e.draft);
+      emit(SubmissionSuccess(e.draft.title.trim(), resubmitted: true));
+    } catch (err, stack) {
+      debugPrint('[Submission] gagal mengajukan ulang: $err\n$stack');
       emit(SubmissionError(ErrorMapper.message(err)));
     }
   }

@@ -55,12 +55,11 @@ class HomeHeader extends StatelessWidget {
                 ],
               ),
             ),
-            // Notifikasi: pintasan ke status pengajuan event milik pengguna.
             Tooltip(
-              message: 'Status pengajuan',
+              message: 'Notifikasi',
               child: InkWell(
                 customBorder: const CircleBorder(),
-                onTap: () => context.push(Routes.submissionStatus),
+                onTap: () => context.push(Routes.notifications),
                 child: Container(
                   width: 40,
                   height: 40,

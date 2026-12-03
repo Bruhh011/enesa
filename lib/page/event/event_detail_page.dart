@@ -19,7 +19,8 @@ import '../../bloc/event/event_state.dart';
 import '../../widgets/event/event_info_tile.dart';
 import '../../widgets/common/app_dialog.dart';
 
-/// Detail event. Dibungkus BlocProvider<EventBloc> khusus halaman ini (lihat router).
+/// Detail event. Dibungkus `BlocProvider<EventBloc>` khusus halaman ini
+/// (lihat router).
 class EventDetailPage extends StatelessWidget {
   const EventDetailPage({super.key, required this.eventId});
   final String eventId;
@@ -83,7 +84,8 @@ class _DetailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final open = event.isRegistrationOpen;
+    final open = event.canRegister;
+    final ended = event.hasEnded;
 
     final poster = ClipRRect(
       borderRadius: BorderRadius.circular(20),
@@ -105,7 +107,7 @@ class _DetailBody extends StatelessWidget {
             Positioned(
               right: 12,
               bottom: 12,
-              child: _StatusBadge(open: open),
+              child: _StatusBadge(open: open, ended: ended),
             ),
           ],
         ),
@@ -227,12 +229,18 @@ class _DetailBody extends StatelessWidget {
 }
 
 class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.open});
+  const _StatusBadge({required this.open, required this.ended});
   final bool open;
+  final bool ended;
 
   @override
   Widget build(BuildContext context) {
-    final color = open ? AppColors.success : AppColors.error;
+    final color = ended
+        ? AppColors.textSecondary
+        : (open ? AppColors.success : AppColors.error);
+    final label = ended
+        ? 'Acara Berakhir'
+        : (open ? 'Pendaftaran Dibuka' : 'Pendaftaran Ditutup');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -245,7 +253,7 @@ class _StatusBadge extends StatelessWidget {
           Icon(Icons.circle, size: 8, color: color),
           const SizedBox(width: 6),
           Text(
-            open ? 'Pendaftaran Dibuka' : 'Pendaftaran Ditutup',
+            label,
             style: Theme.of(context)
                 .textTheme
                 .labelSmall
@@ -264,7 +272,7 @@ class _RegisterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canRegister =
-        event.isRegistrationOpen && event.registrationUrl.trim().isNotEmpty;
+        event.canRegister && event.registrationUrl.trim().isNotEmpty;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
@@ -295,9 +303,11 @@ class _RegisterBar extends StatelessWidget {
                       }
                     : null,
                 icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                label: Text(event.isRegistrationOpen
-                    ? 'Daftar Sekarang'
-                    : 'Pendaftaran Ditutup'),
+                label: Text(event.hasEnded
+                    ? 'Acara Berakhir'
+                    : (event.isRegistrationOpen
+                        ? 'Daftar Sekarang'
+                        : 'Pendaftaran Ditutup')),
               ),
             ),
           ),

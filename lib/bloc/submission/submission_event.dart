@@ -23,6 +23,26 @@ class SubmissionFetchRequested extends SubmissionEvent {
   List<Object?> get props => [userId];
 }
 
+/// Muat satu pengajuan milik [userId] untuk mode edit/ajukan ulang.
+class SubmissionEditRequested extends SubmissionEvent {
+  const SubmissionEditRequested(this.eventId, this.userId);
+  final String eventId;
+  final String userId;
+  @override
+  List<Object?> get props => [eventId, userId];
+}
+
+class SubmissionResubmitRequested extends SubmissionEvent {
+  const SubmissionResubmitRequested({
+    required this.original,
+    required this.draft,
+  });
+  final EventModel original;
+  final SubmissionDraft draft;
+  @override
+  List<Object?> get props => [original, draft];
+}
+
 /// `status == null` berarti semua status.
 class SubmissionFilterChanged extends SubmissionEvent {
   const SubmissionFilterChanged(this.status);

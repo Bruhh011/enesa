@@ -18,7 +18,7 @@ import '../../widgets/home/section_header.dart';
 import '../../data/models/event_model.dart';
 
 /// Profil publik penyelenggara: identitas, ringkasan, dan acaranya.
-/// Dibungkus BlocProvider<OrganizerProfileBloc> (lihat router).
+/// Dibungkus `BlocProvider<OrganizerProfileBloc>` (lihat router).
 class OrganizerProfilePage extends StatelessWidget {
   const OrganizerProfilePage({super.key, required this.organizerId});
   final String organizerId;

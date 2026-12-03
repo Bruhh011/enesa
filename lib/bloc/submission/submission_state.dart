@@ -48,11 +48,19 @@ class SubmissionLoaded extends SubmissionState {
   List<Object?> get props => [submissions, statusFilter];
 }
 
-class SubmissionSuccess extends SubmissionState {
-  const SubmissionSuccess(this.title);
-  final String title;
+class SubmissionEditReady extends SubmissionState {
+  const SubmissionEditReady(this.event);
+  final EventModel event;
   @override
-  List<Object?> get props => [title];
+  List<Object?> get props => [event];
+}
+
+class SubmissionSuccess extends SubmissionState {
+  const SubmissionSuccess(this.title, {this.resubmitted = false});
+  final String title;
+  final bool resubmitted;
+  @override
+  List<Object?> get props => [title, resubmitted];
 }
 
 class SubmissionError extends SubmissionState {

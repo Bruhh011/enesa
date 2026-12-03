@@ -27,6 +27,9 @@ class EventRepository {
         return null;
       }
     }));
-    return results.whereType<EventModel>().where((e) => e.isApproved).toList();
+    return results
+        .whereType<EventModel>()
+        .where((e) => e.isApproved && !e.hasEnded)
+        .toList();
   }
 }

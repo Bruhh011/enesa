@@ -124,6 +124,10 @@ class _Content extends StatelessWidget {
                           ? () => context
                               .push(Routes.eventDetailPath(e.eventId))
                           : null,
+                      onEdit: e.status == EventStatus.rejected
+                          ? () => context.push(
+                              Routes.submissionEditPath(e.eventId))
+                          : null,
                     );
                   },
                 ),

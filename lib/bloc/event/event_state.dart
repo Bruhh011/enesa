@@ -54,15 +54,14 @@ class EventLoaded extends EventState {
 
   /// Event yang belum lewat, urut dari yang terdekat.
   List<EventModel> get upcomingEvents {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    return events.where((e) => !e.eventDate.isBefore(today)).toList()
+    return events.where((e) => !e.hasEnded).toList()
       ..sort((a, b) => a.eventDate.compareTo(b.eventDate));
   }
 
-  /// Event yang paling baru dipublikasikan.
+  /// Event yang paling baru dipublikasikan dan belum berakhir.
   List<EventModel> get latestEvents {
-    final list = [...events]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final list = events.where((e) => !e.hasEnded).toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return list.take(6).toList();
   }
 
@@ -77,6 +76,7 @@ class EventLoaded extends EventState {
   List<EventModel> get filteredEvents {
     final q = query.trim().toLowerCase();
     final result = events.where((e) {
+      if (e.hasEnded) return false;
       final matchCategory =
           selectedCategoryId == null || e.categoryId == selectedCategoryId;
       final matchQuery = q.isEmpty ||

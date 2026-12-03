@@ -9,18 +9,27 @@ import 'status_badge.dart';
 
 /// Kartu pengajuan: poster, nama, tanggal pengajuan, status, alasan penolakan.
 class SubmissionCard extends StatelessWidget {
-  const SubmissionCard({super.key, required this.event, this.onTap});
+  const SubmissionCard({
+    super.key,
+    required this.event,
+    this.onTap,
+    this.onEdit,
+  });
   final EventModel event;
 
   /// Hanya aktif untuk event approved (sudah publik).
   final VoidCallback? onTap;
 
+  /// Aktif untuk pengajuan yang ditolak (edit & ajukan ulang).
+  final VoidCallback? onEdit;
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final rejected = event.status == EventStatus.rejected;
-    final hint = switch (event.status) {
+    final hint = switch (event.effectiveStatus) {
       EventStatus.approved => 'Telah disetujui dan dipublikasikan.',
+      EventStatus.ended => 'Acara telah berakhir dan ditarik dari daftar publik.',
       EventStatus.rejected => null,
       _ => 'Sedang menunggu pemeriksaan admin.',
     };
@@ -51,7 +60,7 @@ class SubmissionCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        StatusBadge(status: event.status),
+                        StatusBadge(status: event.effectiveStatus),
                         const SizedBox(height: 6),
                         Text(
                           event.title,
@@ -103,6 +112,17 @@ class SubmissionCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (rejected && onEdit != null) ...[
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: onEdit,
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: const Text('Edit & Ajukan Ulang'),
+                    ),
+                  ),
+                ],
               ],
             ],
           ),

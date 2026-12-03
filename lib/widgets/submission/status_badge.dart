@@ -17,6 +17,9 @@ class StatusStyle {
       case EventStatus.rejected:
         return const StatusStyle(
             'Ditolak', AppColors.error, Icons.cancel_outlined);
+      case EventStatus.ended:
+        return const StatusStyle(
+            'Berakhir', AppColors.textSecondary, Icons.event_busy_outlined);
       default:
         return const StatusStyle('Menunggu Tinjauan', Color(0xFFD97706),
             Icons.hourglass_top_rounded);
