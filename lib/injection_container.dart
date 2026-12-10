@@ -12,6 +12,7 @@ import 'data/repositories/wishlist_repository.dart';
 import 'data/services/cloudinary_service.dart';
 import 'data/services/firebase_auth_service.dart';
 import 'data/services/firestore_service.dart';
+import 'data/services/push_notification_service.dart';
 import 'bloc/admin_event/admin_event_bloc.dart';
 import 'bloc/approval/approval_bloc.dart';
 import 'bloc/auth/auth_bloc.dart';
@@ -29,68 +30,101 @@ final GetIt sl = GetIt.instance;
 Future<void> initDependencies() async {
   // Services
   sl.registerLazySingleton<FirebaseAuthService>(
-      () => FirebaseAuthService(FirebaseAuth.instance));
+    () => FirebaseAuthService(FirebaseAuth.instance),
+  );
   sl.registerLazySingleton<FirestoreService>(
-      () => FirestoreService(FirebaseFirestore.instance));
+    () => FirestoreService(FirebaseFirestore.instance),
+  );
 
   sl.registerLazySingleton<CloudinaryService>(() => CloudinaryService());
 
+  sl.registerLazySingleton<PushNotificationService>(
+    () => PushNotificationService(firestoreService: sl<FirestoreService>()),
+  );
+
   // Repositories
-  sl.registerLazySingleton<AuthRepository>(() => AuthRepository(
-        authService: sl<FirebaseAuthService>(),
-        firestoreService: sl<FirestoreService>(),
-        cloudinaryService: sl<CloudinaryService>(),
-      ));
+  sl.registerLazySingleton<AuthRepository>(
+    () => AuthRepository(
+      authService: sl<FirebaseAuthService>(),
+      firestoreService: sl<FirestoreService>(),
+      cloudinaryService: sl<CloudinaryService>(),
+    ),
+  );
   sl.registerLazySingleton<EventRepository>(
-      () => EventRepository(sl<FirestoreService>()));
+    () => EventRepository(sl<FirestoreService>()),
+  );
   sl.registerLazySingleton<OrganizerRepository>(
-      () => OrganizerRepository(sl<FirestoreService>()));
+    () => OrganizerRepository(sl<FirestoreService>()),
+  );
   sl.registerLazySingleton<CategoryRepository>(
-      () => CategoryRepository(sl<FirestoreService>()));
+    () => CategoryRepository(sl<FirestoreService>()),
+  );
   sl.registerLazySingleton<WishlistRepository>(
-      () => WishlistRepository(sl<FirestoreService>()));
+    () => WishlistRepository(sl<FirestoreService>()),
+  );
 
-  sl.registerLazySingleton<SubmissionRepository>(() => SubmissionRepository(
-        firestoreService: sl<FirestoreService>(),
-        cloudinaryService: sl<CloudinaryService>(),
-      ));
+  sl.registerLazySingleton<SubmissionRepository>(
+    () => SubmissionRepository(
+      firestoreService: sl<FirestoreService>(),
+      cloudinaryService: sl<CloudinaryService>(),
+    ),
+  );
 
-  sl.registerLazySingleton<AdminRepository>(() => AdminRepository(
-        firestoreService: sl<FirestoreService>(),
-        cloudinaryService: sl<CloudinaryService>(),
-        authService: sl<FirebaseAuthService>(),
-      ));
+  sl.registerLazySingleton<AdminRepository>(
+    () => AdminRepository(
+      firestoreService: sl<FirestoreService>(),
+      cloudinaryService: sl<CloudinaryService>(),
+      authService: sl<FirebaseAuthService>(),
+    ),
+  );
 
   // BLoCs (factory: instance baru per BlocProvider)
   sl.registerFactory<AuthBloc>(
-      () => AuthBloc(authRepository: sl<AuthRepository>()));
-  sl.registerFactory<EventBloc>(() => EventBloc(
-        eventRepository: sl<EventRepository>(),
-        categoryRepository: sl<CategoryRepository>(),
-      ));
-  sl.registerFactory<WishlistBloc>(() => WishlistBloc(
-        wishlistRepository: sl<WishlistRepository>(),
-        eventRepository: sl<EventRepository>(),
-      ));
-  sl.registerFactory<SubmissionBloc>(() => SubmissionBloc(
-        submissionRepository: sl<SubmissionRepository>(),
-      ));
+    () => AuthBloc(
+      authRepository: sl<AuthRepository>(),
+      pushNotifications: sl<PushNotificationService>(),
+    ),
+  );
+  sl.registerFactory<EventBloc>(
+    () => EventBloc(
+      eventRepository: sl<EventRepository>(),
+      categoryRepository: sl<CategoryRepository>(),
+    ),
+  );
+  sl.registerFactory<WishlistBloc>(
+    () => WishlistBloc(
+      wishlistRepository: sl<WishlistRepository>(),
+      eventRepository: sl<EventRepository>(),
+    ),
+  );
+  sl.registerFactory<SubmissionBloc>(
+    () => SubmissionBloc(submissionRepository: sl<SubmissionRepository>()),
+  );
   sl.registerFactory<DashboardBloc>(
-      () => DashboardBloc(adminRepository: sl<AdminRepository>()));
-  sl.registerFactory<ApprovalBloc>(() => ApprovalBloc(
-        adminRepository: sl<AdminRepository>(),
-        categoryRepository: sl<CategoryRepository>(),
-      ));
-  sl.registerFactory<AdminEventBloc>(() => AdminEventBloc(
-        adminRepository: sl<AdminRepository>(),
-        categoryRepository: sl<CategoryRepository>(),
-      ));
+    () => DashboardBloc(adminRepository: sl<AdminRepository>()),
+  );
+  sl.registerFactory<ApprovalBloc>(
+    () => ApprovalBloc(
+      adminRepository: sl<AdminRepository>(),
+      categoryRepository: sl<CategoryRepository>(),
+    ),
+  );
+  sl.registerFactory<AdminEventBloc>(
+    () => AdminEventBloc(
+      adminRepository: sl<AdminRepository>(),
+      categoryRepository: sl<CategoryRepository>(),
+    ),
+  );
   sl.registerFactory<ProfileBloc>(
-      () => ProfileBloc(authRepository: sl<AuthRepository>()));
+    () => ProfileBloc(authRepository: sl<AuthRepository>()),
+  );
   sl.registerFactory<UserManagementBloc>(
-      () => UserManagementBloc(adminRepository: sl<AdminRepository>()));
+    () => UserManagementBloc(adminRepository: sl<AdminRepository>()),
+  );
   sl.registerFactory<OrganizerBloc>(
-      () => OrganizerBloc(organizerRepository: sl<OrganizerRepository>()));
-  sl.registerFactory<OrganizerProfileBloc>(() =>
-      OrganizerProfileBloc(organizerRepository: sl<OrganizerRepository>()));
+    () => OrganizerBloc(organizerRepository: sl<OrganizerRepository>()),
+  );
+  sl.registerFactory<OrganizerProfileBloc>(
+    () => OrganizerProfileBloc(organizerRepository: sl<OrganizerRepository>()),
+  );
 }

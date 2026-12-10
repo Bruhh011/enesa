@@ -23,10 +23,20 @@ class FirestoreService {
   // ----- users -----
   Future<DocumentSnapshot<JsonMap>> getUser(String uid) =>
       _users.doc(uid).get();
-  Future<void> setUser(String uid, JsonMap data) =>
-      _users.doc(uid).set(data);
+  Future<void> setUser(String uid, JsonMap data) => _users.doc(uid).set(data);
   Future<void> updateUser(String uid, JsonMap data) =>
       _users.doc(uid).update(data);
+
+  Future<void> addFcmToken(String uid, String token) => _users.doc(uid).update({
+    'fcmTokens': FieldValue.arrayUnion([token]),
+    'updatedAt': FieldValue.serverTimestamp(),
+  });
+
+  Future<void> removeFcmToken(String uid, String token) =>
+      _users.doc(uid).update({
+        'fcmTokens': FieldValue.arrayRemove([token]),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
 
   /// Admin: seluruh pengguna, terbaru dulu.
   Stream<QuerySnapshot<JsonMap>> watchUsers({int limit = 300}) {
@@ -44,8 +54,10 @@ class FirestoreService {
     final startOfToday = DateTime(now.year, now.month, now.day);
     return _events
         .where('status', isEqualTo: EventStatus.approved)
-        .where('eventDate',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+        .where(
+          'eventDate',
+          isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday),
+        )
         .orderBy('eventDate')
         .limit(limit)
         .snapshots();
@@ -80,9 +92,8 @@ class FirestoreService {
   Future<void> deleteEvent(String eventId) => _events.doc(eventId).delete();
 
   /// Daftar akun berperan penyelenggara (filter satu field: tanpa index).
-  Stream<QuerySnapshot<JsonMap>> watchOrganizers() => _users
-      .where('role', isEqualTo: UserRole.organizer)
-      .snapshots();
+  Stream<QuerySnapshot<JsonMap>> watchOrganizers() =>
+      _users.where('role', isEqualTo: UserRole.organizer).snapshots();
 
   /// Event approved milik satu penyelenggara. Filter kesetaraan ganda:
   /// tidak butuh composite index (diurutkan di sisi klien).
@@ -110,9 +121,7 @@ class FirestoreService {
 
   // ----- wishlist -----
   Stream<QuerySnapshot<JsonMap>> watchWishlist(String uid) {
-    return _wishlistItems(uid)
-        .orderBy('addedAt', descending: true)
-        .snapshots();
+    return _wishlistItems(uid).orderBy('addedAt', descending: true).snapshots();
   }
 
   /// Document ID = eventId, sehingga event yang sama tidak mungkin tersimpan

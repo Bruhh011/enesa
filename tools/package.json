@@ -4,7 +4,9 @@
   "description": "Skrip provisioning lokal (bukan bagian dari aplikasi)",
   "scripts": {
     "seed": "node seed_accounts.js",
-    "seed:events": "node seed_events.js"
+    "seed:events": "node seed_events.js",
+    "push:poll": "node push_notifier.js --poll",
+    "push:test": "node push_notifier.js --test"
   },
   "dependencies": {
     "firebase-admin": "^13.0.0"

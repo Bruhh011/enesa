@@ -1,0 +1,50 @@
+name: Push Notification Otomatis
+
+# Gratis di GitHub Actions:
+# - Repo private (free plan): 2.000 menit/bulan. Cron 30 menit ~= 1.440 menit/bulan.
+# - Bila repo dijadikan publik, menit tak terbatas -> ubah cron menjadi "*/5 * * * *".
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_uid:
+        description: "UID user untuk tes notifikasi (opsional, kosongkan untuk poll biasa)"
+        required: false
+        type: string
+
+concurrency:
+  group: push-notifier
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+
+      - name: Instal dependensi
+        working-directory: tools
+        run: npm ci
+
+      - name: Jalankan notifier
+        working-directory: tools
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TEST_UID: ${{ github.event.inputs.test_uid }}
+        run: |
+          if [ -n "$TEST_UID" ]; then
+            node push_notifier.js --test "$TEST_UID"
+          else
+            node push_notifier.js --poll
+          fi
