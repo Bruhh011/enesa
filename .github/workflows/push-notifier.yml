@@ -1,8 +1,5 @@
 name: Push Notification Otomatis
 
-# Gratis di GitHub Actions:
-# - Repo private (free plan): 2.000 menit/bulan. Cron 30 menit ~= 1.440 menit/bulan.
-# - Bila repo dijadikan publik, menit tak terbatas -> ubah cron menjadi "*/5 * * * *".
 on:
   schedule:
     - cron: "*/30 * * * *"
